@@ -1,0 +1,58 @@
+{
+	"name": "reeywhaar/mucha",
+	"description": "Mucha CMS based on Laravel.",
+	"keywords": ["mucha", "cms", "laravel"],
+	"license": "MIT",
+	"type": "project",
+	"require": {
+		"php": ">=7.1.0",
+		"claviska/simpleimage": "^3.2",
+		"doctrine/dbal": "^2.5",
+		"laravel/framework": "5.6.*",
+		"ramsey/uuid": "^3.4"
+	},
+	"require-dev": {
+		"crada/php-apidoc": "@dev",
+		"filp/whoops": "~2.0",
+		"fzaninotto/faker": "~1.4",
+		"mockery/mockery": "0.9.*",
+		"phpunit/phpunit": "~7.0",
+		"respect/validation": "^1.1"
+	},
+	"autoload": {
+		"classmap": [
+			"mucha/database"
+		],
+		"psr-4": {
+			"App\\": "mucha/app/",
+			"Tests\\": "mucha/tests/"
+		}
+	},
+	"autoload-dev": {
+		"classmap": [
+			"mucha/tests/TestCase.php"
+		]
+	},
+	"scripts": {
+		"post-create-project-cmd": [
+			"cd mucha && php artisan key:generate"
+		],
+		"post-install-cmd": [
+			"Illuminate\\Foundation\\ComposerScripts::postInstall"
+		],
+		"post-update-cmd": [
+			"Illuminate\\Foundation\\ComposerScripts::postUpdate"
+		],
+		"test": [
+			"cd mucha && phpunit tests"
+		],
+		"post-autoload-dump": [
+        "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+        "cd mucha && ./artisan package:discover"
+    ]
+	},
+	"config": {
+		"preferred-install": "dist",
+		"sort-packages": true
+	}
+}

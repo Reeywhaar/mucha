@@ -1,0 +1,17 @@
+*.jpeg binary
+*.jpg binary
+*.tiff binary
+*.tif binary
+*.png binary
+*.gif binary
+*.webm binary
+*.webm binary
+*.mp4 binary
+*.ogg binary
+
+*.jpg diff=exif
+*.jpeg diff=exif
+*.png diff=exif
+*.tiff diff=exif
+*.tif diff=exif
+*.gif diff=exif

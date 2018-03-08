@@ -1,0 +1,10 @@
+**/.DS_Store
+/.vscode
+/node_modules
+*.env
+tmp
+/static
+/vendor
+/mucha/bootstrap/cache
+/mucha/framework/storage/
+/mucha/dashboard/dist

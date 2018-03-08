@@ -1,0 +1,30 @@
+<?php
+namespace Tests\Unit\Lib\Parts;
+
+use App\Lib\Parts\Img;
+use Tests\TestCase;
+
+class ImgTest extends TestCase
+{
+  public function testNotExistent()
+  {
+    $p = new Img('/pics/notexistent.jpg');
+    $this->assertEquals($p->title, '');
+    $this->assertEquals($p->width, null);
+    $this->assertEquals($p->height, null);
+  }
+  public function testExistent()
+  {
+    $p = new Img('/pics/gift_2.jpg', 'The Gift');
+    $this->assertEquals($p->title, 'The Gift');
+    $this->assertEquals($p->width, 521);
+    $this->assertEquals($p->height, 469);
+  }
+  public function testRemote()
+  {
+    $p = new Img('https://upload.wikimedia.org/wikipedia/commons/2/2b/Alfons_Mucha_-_1896_-_Winter.jpg', 'Alphonse Mucha');
+    $this->assertEquals($p->title, 'Alphonse Mucha');
+    $this->assertEquals($p->width, 508);
+    $this->assertEquals($p->height, 1000);
+  }
+}
