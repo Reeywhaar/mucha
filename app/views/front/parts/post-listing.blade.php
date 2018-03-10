@@ -1,5 +1,5 @@
 @if(!empty($title))
-	@section('title', $title)
+	@section('title', $title . " | " . Config::get("app.title") )
 @endif
 
 @section('main-header-title')

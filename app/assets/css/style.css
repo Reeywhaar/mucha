@@ -30,7 +30,7 @@ html {
 	color: #444;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	align-items: stretch;
 }
 
 .body__content {
@@ -81,6 +81,7 @@ html {
 
 .embed-part__frame {
 	width: 100%;
+	min-width: 35rem;
 	height: calc(20rem + 10vh);
 }
 
@@ -93,7 +94,7 @@ html {
 	min-width: 30rem;
 }
 
-.post__part + .post__part {
+.post__part+.post__part {
 	margin-top: 2rem;
 }
 
@@ -112,7 +113,7 @@ html {
 	justify-content: space-between;
 }
 
-.post-listing__post + .post-listing__post {
+.post-listing__post+.post-listing__post {
 	margin-top: 2rem;
 	border-top: 1px dashed rgba(0, 0, 0, 0.2);
 }
