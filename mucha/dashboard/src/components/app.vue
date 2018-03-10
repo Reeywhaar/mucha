@@ -96,6 +96,10 @@ textarea {
 	background-color: var(--accent-color-highlight);
 }
 
+.multiselect__tags {
+	border-radius: unset;
+}
+
 .multiselect__tag {
 	background-color: var(--accent-color);
 	padding: 6px 22px 2px 6px;

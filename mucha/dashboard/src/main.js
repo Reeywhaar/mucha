@@ -66,8 +66,6 @@ async function main() {
 		)
 	);
 
-	store.commit("sort posts");
-
 	const routes = [
 		{ path: "/", redirect: "/posts" },
 		{

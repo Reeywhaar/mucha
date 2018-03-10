@@ -10,7 +10,7 @@
 			<router-link to="/posts/new">New Post</router-link>
 		</div>
 		<div class="post-listing__filter">
-			<input class="post-listing__filter-input" v-model="filterText" placeholder="Filter">
+			<input type="text" class="post-listing__filter-input" v-model="filterText" placeholder="Filter">
 			<vue-select
 				class="post-listing__filter-select"
 				:show-labels="false"
@@ -19,6 +19,7 @@
 				:options="categories"
 				:close-on-select="true"
 			></vue-select>
+			<radio-select class="post-listing__sorting" v-model="sorting" :options="sortings" label="Sort by"></radio-select>
 		</div>
 		<div class="posts post-listing__posts">
 			<router-link class="post" v-for="post in filteredPosts" :to="'/posts/edit/' + post.id" :key="post.id">
@@ -72,17 +73,29 @@
 .post-listing__filter {
 	margin: 20px;
 	box-sizing: border-box;
+	display: grid;
+	grid-gap: 0.2em;
+	grid-template-columns: 1fr max-content;
+	align-items: center;
+	grid-template-areas:
+		"filter filter"
+		"status sort";
 }
 
 .post-listing__filter-input {
+	grid-area: filter;
 	display: block;
 	width: 100%;
-	font-size: 2em;
+	font-size: 1.6em;
 }
 
 .post-listing__filter-select {
-	font-size: 1.2em;
-	margin-top: 0.2em;
+	grid-area: status;
+	font-size: 1em;
+}
+
+.post-listing__sorting {
+	grid-area: sort;
 }
 
 .post-listing__posts:empty::before {
@@ -150,14 +163,62 @@
 import VueSelect from "vue-multiselect";
 import API from "../../apiWithNotifications.js";
 import { pipe } from "../../tools.js";
+import RadioSelectComponent from "../radioSelect.vue";
+
+const sortings = {
+	title: arr =>
+		arr.slice(0).sort((a, b) => {
+			const at = a.title;
+			const bt = b.title;
+			if (at < bt) return -1;
+			if (at > bt) return 1;
+			return 0;
+		}),
+	status: arr =>
+		arr.slice(0).sort((a, b) => {
+			const at = a.status;
+			const bt = b.status;
+			if (at < bt) return -1;
+			if (at > bt) return 1;
+			return 0;
+		}),
+	published: arr =>
+		arr.slice(0).sort((a, b) => {
+			const at = new Date(a.published_at);
+			const bt = new Date(b.published_at);
+			if (at < bt) return 1;
+			if (at > bt) return -1;
+			return 0;
+		}),
+	created: arr =>
+		arr.slice(0).sort((a, b) => {
+			const at = new Date(a.created_at);
+			const bt = new Date(b.created_at);
+			if (at < bt) return 1;
+			if (at > bt) return -1;
+			return 0;
+		}),
+	updated: arr =>
+		arr.slice(0).sort((a, b) => {
+			const at = new Date(a.updated_at);
+			const bt = new Date(b.updated_at);
+			if (at < bt) return 1;
+			if (at > bt) return -1;
+			return 0;
+		}),
+};
+
 export default {
 	components: {
 		"vue-select": VueSelect,
+		"radio-select": RadioSelectComponent,
 	},
 	data() {
 		return {
 			filterText: "",
 			selectedCategory: "All",
+			sorting: "published",
+			sortings: Object.keys(sortings),
 		};
 	},
 	computed: {
@@ -166,6 +227,7 @@ export default {
 		},
 		filteredPosts() {
 			let posts = this.posts;
+			posts = sortings[this.sorting](this.posts);
 			if (this.filterText) {
 				posts = posts.filter(post => {
 					return (

@@ -31,15 +31,6 @@ export default function getStore(state) {
 					state.posts[index] = post;
 				}
 			},
-			"sort posts": state => {
-				state.posts.sort((a, b) => {
-					const at = new Date(a.published_at);
-					const bt = new Date(b.published_at);
-					if (at < bt) return 1;
-					if (at > bt) return -1;
-					return 0;
-				});
-			},
 			"remove post": (state, { id }) => {
 				const index = findIndex(post => post.id === id, state.posts);
 				if (index === null) {
@@ -102,7 +93,6 @@ export default function getStore(state) {
 			"save post": ({ commit }, { post }) => {
 				return Api.savePost(post).then(savedPost => {
 					commit("save post", { post: savedPost || post });
-					commit("sort posts");
 					return savedPost || post;
 				});
 			},

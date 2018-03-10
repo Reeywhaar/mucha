@@ -48,6 +48,10 @@
 	cursor: default;
 }
 
+.radio-button__option + .radio-button__option {
+	border-left: 1px outset rgba(0, 0, 0, 0.2);
+}
+
 .radio-button__option-current {
 	background-color: var(--accent-color);
 	color: #fff;
