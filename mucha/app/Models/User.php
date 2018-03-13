@@ -28,7 +28,7 @@ class User extends BaseUser
   {
     $attributes['uid'] = (Uuid::uuid4())->toString();
     $user = static::query()->create($attributes);
-    Apikey::create($user->uid, "mucha:apikey");
+    Apikey::create($user->uid, \Config::get("auth.api_key_name"));
     return $user;
   }
 
@@ -36,7 +36,7 @@ class User extends BaseUser
   {
     return $this->api_keys()->where([
       "user_uid" => $this->uid,
-      "description" => "mucha:apikey",
+      "description" => \Config::get("auth.api_key_name"),
     ])->first();
   }
 

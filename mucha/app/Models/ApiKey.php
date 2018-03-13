@@ -52,7 +52,7 @@ class ApiKey extends Model
       throw new \Exception("Description already exists");
     }
 
-    if ($this->description === "mucha:apikey") {
+    if ($this->description === \Config::get("auth.api_key_name")) {
       throw new \Exception("Cannot change reserved key");
     }
 
