@@ -20,7 +20,8 @@ class ApiAuthorize
   {
     try {
       $data = self::extractToken($request->header("Authorization"));
-      if (!self::keyMatch($data["uid"], $data["apikey"])) {
+      $key = self::getKey($data["uid"], $data["apikey"]);
+      if ($key === null) {
         throw new Error("Token invalid");
       }
 
@@ -33,9 +34,9 @@ class ApiAuthorize
     return $next($request);
   }
 
-  public static function keyMatch($uid, $key)
+  public static function getKey($uid, $key)
   {
-    return !!ApiKey::where([
+    return ApiKey::where([
       "user_uid" => $uid,
       "key" => $key,
     ])->first();

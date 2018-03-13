@@ -36,8 +36,7 @@ class UsersController extends ApiController
   public static function get()
   {
     $resp = self::_get();
-    $resp->api_keys;
-    $resp->makeVisible(["id", "uid", "name", "email", "api_keys"]);
+    $resp->makeVisible(["id", "uid", "name", "email"]);
     return Re::Success($resp);
   }
 
@@ -365,20 +364,33 @@ class UsersController extends ApiController
     return true;
   }
 
+  private static function __getAuthKey()
+  {
+    $token = explode(":", base64_decode(explode(" ", Request::header("Authorization"))[1]));
+    return \Auth::user()->api_keys()->where([
+      "user_uid" => $token[0],
+      "key" => $token[1],
+    ])->first();
+  }
+
   public static function listApiKeys()
   {
     return Re::Success(static::_listApiKeys());
   }
 
-  public static function _listApiKeys()
+  public static function _listApiKeys(): \Illuminate\Support\Collection
   {
-    return \Auth::user()->api_keys()->get();
+    $authKey = self::__getAuthKey();
+    if ($authKey->isMain) {
+      return \Auth::user()->api_keys()->get();
+    }
+    return collect([$authKey]);
   }
 
   public static function getApiKey($id)
   {
     try {
-      return Re::Success(static::_getApiKey($id));
+      return Re::Success(static::_getApiKey(intval($id)));
     } catch (\Exception $e) {
       switch ($e->getMessage()) {
         case "Api key not found":
@@ -389,8 +401,16 @@ class UsersController extends ApiController
     };
   }
 
-  public static function _getApiKey($id)
+  public static function _getApiKey(int $id)
   {
+    $authKey = self::__getAuthKey();
+    if ($authKey->isMain) {
+      if ($authKey->id === $id) {
+        return $authKey;
+      }
+
+      throw new \Exception("Api key not found");
+    };
     $key = \Auth::user()->api_keys()->where("id", $id)->first();
     if ($key == null) {
       throw new \Exception("Api key not found");
@@ -408,7 +428,10 @@ class UsersController extends ApiController
       ]);
     } catch (\Exception $e) {
       switch ($e->getMessage()) {
-        case "Given description already exists":
+        case "Not Authorized":
+          return Re::Forbidden($e->getMessage());
+          break;
+        case "Description already exists":
           return Re::BadRequest($e->getMessage());
           break;
         default:
@@ -419,6 +442,11 @@ class UsersController extends ApiController
 
   public static function _createApiKey($description)
   {
+    $authKey = self::__getAuthKey();
+    if (!$authKey->isMain) {
+      throw new Error("Not Authorized");
+    }
+
     $user = \Auth::user();
     $user->createApiKey($description);
     return $user->api_keys()->where("description", $description)->first()->id;
@@ -428,10 +456,13 @@ class UsersController extends ApiController
   {
     try {
       $description = Request::post("description");
-      static::_updateApiKey($id, $description);
+      static::_updateApiKey(intval($id), $description);
       return Re::Fullfilled();
     } catch (\Exception $e) {
       switch ($e->getMessage()) {
+        case "Not Authorized":
+          return Re::Forbidden($e->getMessage());
+          break;
         case "Description already exists":
           return Re::BadRequest($e->getMessage());
           break;
@@ -441,43 +472,78 @@ class UsersController extends ApiController
     }
   }
 
-  public static function _updateApiKey($id, $description)
+  public static function _updateApiKey(int $id, $description)
   {
-    $user = \Auth::user();
-    $key = \Auth::user()->api_keys()->where("id", $id)->first();
+    $authKey = self::__getAuthKey();
+    if (!($authKey->isMain || $id === $authKey->id)) {
+      throw new Error("Not Authorized");
+    }
+    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
     $key->setDescription($description);
   }
 
   public static function regenerateApiKey($id)
   {
-    $key = static::_regenerateApiKey($id);
-    return Re::Success($key);
+    try {
+      $key = static::_regenerateApiKey(intval($id));
+      return Re::Success($key);
+    } catch (\Exception $e) {
+      switch ($e->getMessage()) {
+        case "Not Authorized":
+          return Re::Forbidden($e->getMessage());
+          break;
+        default:
+          throw $e;
+      }
+    }
   }
 
-  public static function _regenerateApiKey($id)
+  public static function _regenerateApiKey(int $id)
   {
-    $key = \Auth::user()->api_keys()->where("id", $id)->first();
-    $key->regenerate();
+    $authKey = self::__getAuthKey();
+    if (!($authKey->isMain || $id === $authKey->id)) {
+      throw new Error("Not Authorized");
+    }
+    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
     return $key;
   }
 
   public static function revokeApiKey($id)
   {
-    static::_revokeApiKey($id);
-    return Re::Fullfilled();
+    try {
+      static::_revokeApiKey(intval($id));
+      return Re::Fullfilled();
+    } catch (\Exception $e) {
+      switch ($e->getMessage()) {
+        case "Not Authorized":
+          return Re::Forbidden($e->getMessage());
+          break;
+        case "Key doesn't exists":
+        case "Key cannot be deleted":
+          return Re::BadRequest($e->getMessage());
+          break;
+        default:
+          throw $e;
+      }
+    }
   }
 
-  public static function _revokeApiKey($id)
+  public static function _revokeApiKey(int $id)
   {
-    $keys = \Auth::user()->api_keys()->where([
-      ["id", $id],
-      ["description", "!=", "mucha:apikey"],
-    ]);
+    $authKey = self::__getAuthKey();
+    if (!($authKey->isMain || $id === $authKey->id)) {
+      throw new Error("Not Authorized");
+    }
+    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
 
-    if ($keys->count() === 0) {
-      throw new Error("id doesn't exists or is reserved");
+    if ($key === null) {
+      throw new Error("Key doesn't exists");
     }
 
-    $keys->delete();
+    if ($key->isMain) {
+      throw new Error("Key cannot be deleted");
+    }
+
+    $key->delete();
   }
 }

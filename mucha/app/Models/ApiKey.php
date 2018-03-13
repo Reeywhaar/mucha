@@ -38,6 +38,11 @@ class ApiKey extends Model
     return $this;
   }
 
+  public function getIsMainAttribute(): bool
+  {
+    return $this->description === \Config::get("auth.api_key_name");
+  }
+
   public function setDescription($description): string
   {
     if (static::query()->where([

@@ -168,7 +168,10 @@ export default class API {
 	}
 
 	static async getUser() {
-		return await API.requestJson("/api/users");
+		const user = await API.requestJson("/api/users");
+		const api_keys = await API.listApiKeys();
+		user.api_keys = api_keys;
+		return user;
 	}
 
 	static async saveUser(user) {

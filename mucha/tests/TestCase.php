@@ -35,7 +35,7 @@ class TestCase extends BaseTestCase
     return $this->callAjax('post', $url, $data);
   }
 
-  protected function login()
+  protected function login($apiKey = "mucha:apikey")
   {
     if (!$this->loginStatus) {
       $user = User::first();
@@ -46,7 +46,7 @@ class TestCase extends BaseTestCase
       $this->loginStatus = true;
     };
     if (!$this->apitoken) {
-      $this->apitoken = User::first()->getMainToken();
+      $this->apitoken = \Auth::user()->api_keys()->where(["description" => $apiKey])->first()->token;
     };
     return true;
   }
