@@ -72,6 +72,7 @@
 			<button class="button" @click="save" :disabled="!isValid">Save</button>
 			<a class="post-editor__link" v-if="post.link && initialStatus === 'published'" :href="post.link">Show Post</a>
 			<div class="post-editor__footer-spacer"></div>
+			<button class="button" @click="exportPost" :disabled="!isValid" title="Export post to file">Export</button>
 			<hold-button class="button button-remove post-editor__remove-post-button" v-if="post.id" @confirm="remove" :wait="1">Remove</hold-button>
 		</div>
 	</div>
@@ -270,6 +271,8 @@ import {
 	selectUnique,
 	moveItemInArray,
 	debounce,
+	downloadFile,
+	readFile,
 } from "../../tools.js";
 import { mapGetters } from "vuex";
 import API from "../../api.js";
@@ -420,11 +423,19 @@ export default {
 				location.pathname + `?post=${encodeURIComponent(JSON.stringify(val))}`
 			);
 		}, 1000),
+		async exportPost() {
+			const post = JSON.stringify(this.post, "", "\t");
+			const blob = new Blob([post], {
+				type: "application/json",
+			});
+			downloadFile(blob, `${this.post.title}.mucha-post.json`);
+		},
 		isValidDrop(event) {
-			if (event.dataTransfer.types.indexOf("Files") === -1) return;
+			if (event.dataTransfer.types.indexOf("Files") === -1) return false;
 
 			for (let item of event.dataTransfer.items) {
 				const mime = item.type;
+				if (mime === "application/json") return true;
 				if (this.$config.isImageMime(mime) || this.$config.isTextMime(mime)) {
 					return true;
 				}
@@ -445,11 +456,22 @@ export default {
 			e.stopPropagation();
 			e.dataTransfer.dropEffect = "copy";
 		},
-		onDrop(e) {
+		async onDrop(e) {
 			if (!this.isValidDrop(e)) return;
 
 			e.preventDefault();
 			e.stopPropagation();
+
+			if (
+				e.dataTransfer.files.length === 1 &&
+				e.dataTransfer.files[0].type === "application/json" &&
+				/mucha-post\.json$/i.test(e.dataTransfer.files[0].name)
+			) {
+				const text = await readFile(e.dataTransfer.files[0]);
+				const post = JSON.parse(text);
+				this.$set(this, "post", post);
+				return;
+			}
 			const parts = Array.from(e.dataTransfer.files)
 				.filter(
 					file =>

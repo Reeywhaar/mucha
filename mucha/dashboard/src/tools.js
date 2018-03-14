@@ -239,3 +239,15 @@ export function copyToClipboard(text) {
 	document.execCommand("Copy");
 	document.body.removeChild(input);
 }
+
+export function downloadFile(file, saveName = "mucha-export") {
+	const url = URL.createObjectURL(file);
+	const a = document.createElement("a");
+	a.download = saveName;
+	a.style.display = "none";
+	a.href = url;
+
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+}
