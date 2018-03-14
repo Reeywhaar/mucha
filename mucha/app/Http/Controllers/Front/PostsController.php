@@ -10,7 +10,6 @@ use \App\Http\Controllers\Api\TagsController as Tags;
 class PostsController extends Controller
 {
   use \App\Traits\Paginatable;
-  public static $pageLimit = 15;
 
   public static function index()
   {
@@ -26,8 +25,8 @@ class PostsController extends Controller
   {
     try {
       $posts = Posts::_get([
-        'limit' => self::$pageLimit,
-        'skip' => (intval($page) - 1) * self::$pageLimit,
+        'limit' => \Config::get("app.posts_per_page"),
+        'skip' => (intval($page) - 1) * \Config::get("app.posts_per_page"),
       ]);
     } catch (Throwable $e) {
       switch ($e->getMessage()) {
@@ -42,7 +41,7 @@ class PostsController extends Controller
     if (count($posts) < 1) {
       \App::abort(404, 'Not Found');
     }
-    $pagination = self::paginate(intval($page), self::$pageLimit, Posts::_get(['total' => true])['total'], url('/') . '/all/page/%d');
+    $pagination = self::paginate(intval($page), \Config::get("app.posts_per_page"), Posts::_get(['total' => true])['total'], url('/') . '/all/page/%d');
     $data = ['posts' => $posts];
     $data['category'] = 'all';
     if ($pagination['total'] > 1) {
@@ -58,8 +57,8 @@ class PostsController extends Controller
     };
     try {
       $request = Categories::_show($category, [
-        'limit' => self::$pageLimit,
-        'skip' => (intval($page) - 1) * self::$pageLimit,
+        'limit' => \Config::get("app.posts_per_page"),
+        'skip' => (intval($page) - 1) * \Config::get("app.posts_per_page"),
       ]);
     } catch (Throwable $e) {
       if ($e->getMessage() === "Invalid slug") {
@@ -84,7 +83,7 @@ class PostsController extends Controller
       "pagination" => pipe(
         self::paginate(
           intval($page),
-          self::$pageLimit,
+          \Config::get("app.posts_per_page"),
           Categories::_show($category, ['total' => true])["posts"]['total'],
           $request["meta"]->link . '/page/%d'
         ),
@@ -103,8 +102,8 @@ class PostsController extends Controller
     }
 
     $request = Tags::_show($slug, [
-      'limit' => self::$pageLimit,
-      'skip' => (intval($page) - 1) * self::$pageLimit,
+      'limit' => \Config::get("app.posts_per_page"),
+      'skip' => (intval($page) - 1) * \Config::get("app.posts_per_page"),
     ]);
     if (count($request["posts"]) < 1) {
       \App::abort(404, 'Tag not Found');
@@ -117,7 +116,7 @@ class PostsController extends Controller
       "pagination" => pipe(
         self::paginate(
           intval($page),
-          self::$pageLimit,
+          \Config::get("app.posts_per_page"),
           Tags::_show($slug, ['total' => true])["posts"]["total"],
           $request["meta"]->link . '/page/%d'
         ),

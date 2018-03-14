@@ -11,6 +11,8 @@ return [
 
   'description' => "Mucha Site Engine",
 
+  'posts_per_page' => 15,
+
   /*
   |--------------------------------------------------------------------------
   | Application file paths
