@@ -19,6 +19,12 @@
 	padding: 1px;
 	border-radius: 0.1em;
 	font-size: 0.9em;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	-khtml-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
 }
 
 .radio-button__item {
