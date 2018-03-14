@@ -15,6 +15,10 @@ h5 {
 	font-family: Arial, Helvetica, sans-serif;
 }
 
+a:hover {
+	color: hsl(200, 64%, 48%);
+}
+
 figure {
 	margin: 0;
 	padding: 0;
