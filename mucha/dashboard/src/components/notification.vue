@@ -83,7 +83,7 @@ const defaultNotification = {
 	text: "",
 	title: "",
 	counter: 0,
-	//progress //indicates notification task progress
+	// progress: 0, //indicates notification task progress
 };
 
 export default {
