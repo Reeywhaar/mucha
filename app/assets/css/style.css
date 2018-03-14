@@ -68,11 +68,11 @@ html {
 	font-style: italic;
 	opacity: 0.8;
 	margin: 0;
-	margin-left: -0.5em;
 }
 
 .text-part__content blockquote::before {
 	content: "“";
+	margin-left: -0.5em;
 }
 
 .text-part__content blockquote::after {
@@ -94,7 +94,7 @@ html {
 	min-width: 30rem;
 }
 
-.post__part+.post__part {
+.post__part + .post__part {
 	margin-top: 2rem;
 }
 
@@ -113,7 +113,7 @@ html {
 	justify-content: space-between;
 }
 
-.post-listing__post+.post-listing__post {
+.post-listing__post + .post-listing__post {
 	margin-top: 2rem;
 	border-top: 1px dashed rgba(0, 0, 0, 0.2);
 }

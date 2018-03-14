@@ -36,7 +36,8 @@ class Text extends Base implements \JsonSerializable
   public function formatted(): string
   {
     $out = str_replace('{{domain}}', url("/"), $this->text);
-    $out = preg_replace("/\<[^\<]*\>\<br\>\<[^\<]*\>/mi", "<br>", $out);
+    $out = preg_replace('/\<[^\<]*\>\<br\>\<[^\<]*\>/mi', "<br>", $out);
+    $out = preg_replace('/\<\/([^\>]*)\>\s*\<\1\>/mi', "<br>", $out);
     return $out;
   }
 
