@@ -10,22 +10,24 @@
 	@foreach($post->body as $part)
 		@include('front/parts/post-part', ['part' => $part])
 	@endforeach
-	@if(!empty($post->tags) && count($post->tags) > 0)
-		<div class="post__tags">
-			<span>Tags:</span>
-			@include("front/parts/labels-list", [
-				"classes" => ["post__tags-list"],
-				"items" => $post->tags,
-			])
-		</div>
-	@endif
-	@if(!empty($post->categories) && count($post->categories) > 0)
-		<div class="post__categories">
-			<span>Categories:</span>
-			@include("front/parts/labels-list", [
-				"classes" => ["post__categories-list"],
-				"items" => $post->categories,
-			])
-		</div>
-	@endif
+  <div class="post__labelling">
+    @if(!empty($post->tags) && count($post->tags) > 0)
+      <div class="post__tags">
+        <span>Tags:</span>
+        @include("front/parts/labels-list", [
+          "classes" => ["post__tags-list"],
+          "items" => $post->tags,
+        ])
+      </div>
+    @endif
+    @if(!empty($post->categories) && count($post->categories) > 0)
+      <div class="post__categories">
+        <span>Categories:</span>
+        @include("front/parts/labels-list", [
+          "classes" => ["post__categories-list"],
+          "items" => $post->categories,
+        ])
+      </div>
+    @endif
+  </div>
 </article>

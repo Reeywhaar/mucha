@@ -56,6 +56,12 @@ html {
 	box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.4), 0px 1px 1px rgba(0, 0, 0, 0.1);
 }
 
+.image-part__title {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 0.8em;
+	opacity: 0.8;
+}
+
 .text-part__content {
 	max-width: 40em;
 }
@@ -79,6 +85,14 @@ html {
 	content: "”";
 }
 
+.text-part__content .ql-align-center {
+	text-align: center;
+}
+
+.text-part__content .ql-align-right {
+	text-align: right;
+}
+
 .embed-part__frame {
 	width: 100%;
 	min-width: 35rem;
@@ -94,16 +108,18 @@ html {
 	min-width: 30rem;
 }
 
-.post__part + .post__part {
+.post__part+.post__part {
 	margin-top: 2rem;
 }
 
-.post__tags {
+.post__labelling {
 	margin-top: 1rem;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 0.8em;
 }
 
-.post__categories {
-	margin-top: 1rem;
+.post__labelling:empty {
+	display: none;
 }
 
 .post__post-continuation {
@@ -113,7 +129,7 @@ html {
 	justify-content: space-between;
 }
 
-.post-listing__post + .post-listing__post {
+.post-listing__post+.post-listing__post {
 	margin-top: 2rem;
 	border-top: 1px dashed rgba(0, 0, 0, 0.2);
 }
