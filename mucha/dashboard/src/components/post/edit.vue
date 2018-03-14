@@ -260,7 +260,7 @@ import RadioSelectComponent from "../radioSelect.vue";
 import VueSelectComponent from "vue-multiselect";
 import DateInputComponent from "../dateInput.vue";
 import HoldButtonComponent from "../holdbutton.vue";
-import { notifySuccess, notifyError } from "../../bus.js";
+import { notifySuccess, notifyError, notify } from "../../bus.js";
 import {
 	toTitleCase,
 	substrUntil,
@@ -388,12 +388,21 @@ export default {
 			API.previewPost(this.post);
 		},
 		save() {
+			const saveId = Symbol();
+			notify({
+				id: saveId,
+				title: "Saving Post",
+			});
 			this.$store
 				.dispatch("save post", {
 					post: clone(this.post),
 				})
 				.then(post => {
-					notifySuccess({ title: "Post saved!" });
+					notify({
+						id: saveId,
+						title: "Post saved!",
+						type: "success",
+					});
 					if (post.id !== this.post.id) {
 						this.post = clone(post);
 						this.initialStatus = this.post.status;
