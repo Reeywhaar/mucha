@@ -72,7 +72,7 @@
 			<button class="button" @click="save" :disabled="!isValid">Save</button>
 			<a class="post-editor__link" v-if="post.link && initialStatus === 'published'" :href="post.link">Show Post</a>
 			<div class="post-editor__footer-spacer"></div>
-			<button class="button" @click="exportPost" :disabled="!isValid" title="Export post to file">Export</button>
+			<button class="button" @click="exportPost" title="Export post to file">Export</button>
 			<hold-button class="button button-remove post-editor__remove-post-button" v-if="post.id" @confirm="remove" :wait="1">Remove</hold-button>
 		</div>
 	</div>
@@ -423,12 +423,12 @@ export default {
 				location.pathname + `?post=${encodeURIComponent(JSON.stringify(val))}`
 			);
 		}, 1000),
-		async exportPost() {
+		exportPost() {
 			const post = JSON.stringify(this.post, "", "\t");
 			const blob = new Blob([post], {
 				type: "application/json",
 			});
-			downloadFile(blob, `${this.post.title}.mucha-post.json`);
+			downloadFile(blob, `${this.post.title || "johndoe"}.mucha-post.json`);
 		},
 		isValidDrop(event) {
 			if (event.dataTransfer.types.indexOf("Files") === -1) return false;
