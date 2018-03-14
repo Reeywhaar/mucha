@@ -104,7 +104,7 @@ class PostsController extends ApiController
     passes(strlen($str) > 2, new Error("Length too short"));
     $posts = Post::allowed()->whereHas('index', function ($index) use ($str) {
       $index->where('value', "like", "%${str}%");
-    })->orderBy('created_at', 'desc')->full()->get();
+    })->orderBy('published_at', 'desc')->full()->get();
     return $posts;
   }
 

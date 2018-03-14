@@ -73,3 +73,12 @@ function extractObjectKeys($obj, ...$keys)
   }
   return $out;
 }
+
+function array_find_first(iterable $array, callable $fn)
+{
+  foreach ($array as $key => $item) {
+    if ($fn($item, $key)) {
+      return $item;
+    }
+  }
+}

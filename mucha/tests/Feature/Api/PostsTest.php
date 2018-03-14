@@ -203,9 +203,11 @@ class PostsTest extends TestCase
 
   public function testSearch()
   {
-    $search = explode(" ", Post::first()->title)[0];
+    $search = array_find_first(explode(" ", Post::first()->title), function ($item) {
+      return strlen($item) > 2;
+    });
     $call = $this->callAjax("get", "/api/posts/search?q={$search}");
-    $call->assertStatus(200, "{$search} failed");
+    $call->assertStatus(200, "$search failed");
     $content = \json_decode($call->getContent());
     v::assert(
       v::arrayVal()
