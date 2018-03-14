@@ -22,7 +22,7 @@
 }
 
 .radio-button__item {
-	--padding: 0.4em;
+	--padding: 0.6em;
 	padding: var(--padding) calc(var(--padding) * 1.2) calc(var(--padding) * 0.8)
 		calc(var(--padding) * 1.2);
 }
