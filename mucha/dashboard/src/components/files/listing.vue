@@ -223,7 +223,7 @@
 
 .pagination__list-item {
 	display: inline-block;
-	cursor: pointer;
+	cursor: default;
 }
 
 .pagination__list-item-current {
