@@ -1,7 +1,6 @@
 "use strict";
 import Parent from "./api.js";
 import { notify } from "./bus.js";
-import Date from "./date.js";
 
 export default class API extends Parent {
 	static upload(file, dir, onProgress = () => {}) {

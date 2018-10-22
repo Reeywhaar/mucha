@@ -1,10 +1,4 @@
-import {
-	pipe,
-	flatten,
-	selectUnique,
-	findWithProp,
-	findIndex,
-} from "./tools.js";
+import { pipe, flatten, selectUnique, findIndex } from "./tools.js";
 import Api from "./api.js";
 
 export default function getStore(state) {
@@ -12,7 +6,11 @@ export default function getStore(state) {
 		state,
 		getters: {
 			tags: state => {
-				return pipe(state.posts.map(post => post.tags), flatten, selectUnique);
+				return pipe(
+					state.posts.map(post => post.tags),
+					flatten,
+					selectUnique
+				);
 			},
 			categories: state => {
 				return pipe(

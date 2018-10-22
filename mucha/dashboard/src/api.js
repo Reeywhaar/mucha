@@ -6,7 +6,6 @@ import {
 	toTitleCase,
 	substrUntil,
 	sluggify,
-	delay,
 	retry,
 } from "./tools.js";
 import Date from "./date.js";
@@ -46,7 +45,7 @@ export default class API {
 		embed: {
 			name: "Embed",
 			dummy: () => ({
-				type: "video",
+				type: "embed",
 				src: "",
 				custom: [],
 			}),
@@ -182,11 +181,17 @@ export default class API {
 	}
 
 	static async getPosts() {
-		return pipe(await API.requestJson("/api/posts"), API.stripPosts);
+		return pipe(
+			await API.requestJson("/api/posts"),
+			API.stripPosts
+		);
 	}
 
 	static async getUserPosts() {
-		return pipe(await API.requestJson("/api/users/posts"), API.stripPosts);
+		return pipe(
+			await API.requestJson("/api/users/posts"),
+			API.stripPosts
+		);
 	}
 
 	static async savePost(post) {
@@ -354,7 +359,7 @@ export default class API {
 			try {
 				onProgress({
 					id: response.id,
-					progress: Math.floor(response.written / file.size * 100),
+					progress: Math.floor((response.written / file.size) * 100),
 				});
 			} catch (e) {
 				console.error(e);

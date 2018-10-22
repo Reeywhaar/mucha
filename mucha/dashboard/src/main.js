@@ -1,18 +1,12 @@
 "use strict";
+import "@babel/polyfill";
+
 import Api from "./api.js";
 import AppComponent from "./components/app.vue";
 import Vue from "vue/dist/vue.min.js";
 import VueRouter from "vue-router";
 import Vuex from "vuex";
-import { mapState } from "vuex";
-import {
-	findWithProp,
-	parallel,
-	clone,
-	pipe,
-	flatten,
-	selectUnique,
-} from "./tools.js";
+import { parallel } from "./tools.js";
 import getStore from "./getStore.js";
 
 import RouterOutletComponent from "./components/routerOutlet.vue";

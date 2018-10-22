@@ -61,7 +61,7 @@
 		</div>
 		<div class="script post-editor__script">
 			<h3 class="heading">Script</h3>
-			<code-editor :text="post.script" @change="scriptChange"></code-editor>
+			<code-editor v-model="post.script"></code-editor>
 		</div>
 		<div class="status post-editor__status">
 			<radio-select v-model="post.status" :options="['draft', 'published']" label="Status"></radio-select>

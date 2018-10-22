@@ -140,6 +140,10 @@ textarea {
 <script>
 import Header from "./header.vue";
 import Config from "../config.js";
+
+// need to be imported here to override its style
+import "vue-multiselect";
+
 import NotificationComponent from "./notification.vue";
 import bus from "../bus.js";
 import { sine } from "../tools.js";

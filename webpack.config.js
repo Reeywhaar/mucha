@@ -1,40 +1,44 @@
 const path = require("path");
 const webpack = require("webpack");
+const VueLoaderPlugin = require("vue-loader/lib/plugin");
 
-module.exports = (env, args) => {
+module.exports = (_, args) => {
 	const root = path.resolve("./mucha/dashboard");
+	const prod = args.mode === "production";
 
 	return {
 		entry: {
 			app: path.resolve(root, "./src/main.js"),
-			vendor: path.resolve(root, "./src/vendor.js"),
 		},
 		output: {
-			filename: args.p ? "[name].min.js" : "[name].js",
+			filename: prod ? "[name].min.js" : "[name].js",
 			path: path.resolve(root, "./dist"),
 		},
 		module: {
-			loaders: [
+			rules: [
 				{
 					test: /\.js$/,
 					use: [
 						{
 							loader: "babel-loader",
+							options: {
+								presets: [
+									[
+										"@babel/preset-env",
+										{ useBuiltIns: "entry", targets: "> 1%, not dead" },
+									],
+								],
+								plugins: [
+									"@babel/plugin-proposal-class-properties",
+									"@babel/plugin-transform-regenerator",
+								],
+							},
 						},
 					],
 				},
 				{
 					test: /\.vue$/,
-					use: [
-						{
-							loader: "vue-loader",
-							options: {
-								loaders: {
-									js: "babel-loader",
-								},
-							},
-						},
-					],
+					use: "vue-loader",
 				},
 				{
 					test: /\.css$/,
@@ -43,11 +47,15 @@ module.exports = (env, args) => {
 			],
 		},
 		plugins: [
+			new VueLoaderPlugin(),
 			new webpack.optimize.ModuleConcatenationPlugin(),
-			new webpack.optimize.CommonsChunkPlugin({
-				name: "vendor",
-				filename: args.p ? "[name].min.js" : "[name].js",
-			}),
 		],
+		optimization: {
+			minimize: prod,
+			splitChunks: {
+				chunks: "all",
+			},
+		},
+		devtool: false,
 	};
 };

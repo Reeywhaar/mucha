@@ -9,6 +9,13 @@
 	<meta name="upload_path" content="{{Config::get('app.image_path')}}">
 	<meta name="csrf_token" content="{{csrf_token()}}">
 	<meta name="api_key" content="{{$api_key}}">
+	<?php if(Config::get("app.env") === "local"):?>
+		<script src="/mucha/dashboard/dist/vendors~app.js" defer></script>
+		<script src="/mucha/dashboard/dist/app.js" defer></script>
+	<?php else:?>
+		<script src="/mucha/dashboard/dist/vendors~app.min.js" defer></script>
+		<script src="/mucha/dashboard/dist/app.min.js" defer></script>
+	<?php endif;?>
 	<style>
 		html, body{
 			margin:0;
@@ -24,13 +31,6 @@
 <body>
 	<div class="app">
 		<h1 style="margin-top:40vh;text-align:center">Loading...</h1>
-	</app>
-	<?php if(Config::get("app.env") === "local"):?>
-		<script src="/mucha/dashboard/dist/vendor.js"></script>
-		<script src="/mucha/dashboard/dist/app.js"></script>
-	<?php else:?>
-		<script src="/mucha/dashboard/dist/vendor.min.js"></script>
-		<script src="/mucha/dashboard/dist/app.min.js"></script>
-	<?php endif;?>
+	</div>
 </body>
 </html>

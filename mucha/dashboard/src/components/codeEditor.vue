@@ -15,14 +15,16 @@
 </style>
 
 <script>
+import "codemirror/lib/codemirror.css";
 import CodeMirror from "codemirror";
-import jsMode from "codemirror/mode/javascript/javascript.js";
+import "codemirror/mode/javascript/javascript.js";
 import "codemirror/keymap/sublime.js";
+
 export default {
-	props: ["text"],
+	props: ["value"],
 	mounted() {
 		const editor = CodeMirror(this.$refs.editor, {
-			value: this.text,
+			value: this.value,
 			mode: "javascript",
 			keyMap: "sublime",
 			indentWithTabs: true,
@@ -32,7 +34,7 @@ export default {
 		});
 
 		editor.on("change", instance => {
-			this.$emit("change", instance.getValue());
+			this.$emit("input", instance.getValue());
 		});
 	},
 };
