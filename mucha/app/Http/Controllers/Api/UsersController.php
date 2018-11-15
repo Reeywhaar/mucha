@@ -83,7 +83,7 @@ class UsersController extends ApiController
     sleep(1);
     $ip = !empty($_SERVER['HTTP_X_FORWARDED_FOR']) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : $_SERVER['REMOTE_ADDR'];
     if (!Auth::attempt([
-      'email' => $data['email'],
+      'email'    => $data['email'],
       'password' => $data['password'],
     ], $remember)) {
       event(new UserLoginFail($data['email'], $data['password'], $ip));
@@ -364,20 +364,31 @@ class UsersController extends ApiController
     return true;
   }
 
+  /**
+   * parses auth key from Authorization header and returns key
+   */
   private static function __getAuthKey()
   {
     $token = explode(":", base64_decode(explode(" ", Request::header("Authorization"))[1]));
     return \Auth::user()->api_keys()->where([
       "user_uid" => $token[0],
-      "key" => $token[1],
+      "key"      => $token[1],
     ])->first();
   }
 
+  /**
+   * rest for
+   *
+   * GET /api/users/api_keys
+   */
   public static function listApiKeys()
   {
     return Re::Success(static::_listApiKeys());
   }
 
+  /**
+   * returns keys for user
+   */
   public static function _listApiKeys(): \Illuminate\Support\Collection
   {
     $authKey = self::__getAuthKey();
@@ -387,6 +398,9 @@ class UsersController extends ApiController
     return collect([$authKey]);
   }
 
+  /**
+   * GET /api/users/api_keys/{:id}
+   */
   public static function getApiKey($id)
   {
     try {
@@ -401,6 +415,9 @@ class UsersController extends ApiController
     };
   }
 
+  /**
+   * gets api key with id
+   */
   public static function _getApiKey(int $id)
   {
     $authKey = self::__getAuthKey();
@@ -418,11 +435,18 @@ class UsersController extends ApiController
     return $key;
   }
 
+  /**
+   * POST /api/users/api_keys
+   *
+   * {
+   *  description: String
+   * }
+   */
   public static function createApiKey()
   {
     try {
       $description = Request::post("description");
-      $id = self::_createApiKey($description);
+      $id          = self::_createApiKey($description);
       return Re::Created([
         "id" => $id,
       ]);
@@ -440,6 +464,9 @@ class UsersController extends ApiController
     }
   }
 
+  /**
+   * Creates api key with description
+   */
   public static function _createApiKey($description)
   {
     $authKey = self::__getAuthKey();
@@ -452,6 +479,13 @@ class UsersController extends ApiController
     return $user->api_keys()->where("description", $description)->first()->id;
   }
 
+  /**
+   * PUT /api/users/api_keys/{:id}
+   *
+   * {
+   *  description: String
+   * }
+   */
   public static function updateApiKey($id)
   {
     try {
@@ -472,6 +506,9 @@ class UsersController extends ApiController
     }
   }
 
+  /**
+   * updates api key with description
+   */
   public static function _updateApiKey(int $id, $description)
   {
     $authKey = self::__getAuthKey();
@@ -482,6 +519,9 @@ class UsersController extends ApiController
     $key->setDescription($description);
   }
 
+  /**
+   * PUT /api/users/api_keys/{:id}/regenerate
+   */
   public static function regenerateApiKey($id)
   {
     try {
@@ -498,6 +538,9 @@ class UsersController extends ApiController
     }
   }
 
+  /**
+   * regenerates api key
+   */
   public static function _regenerateApiKey(int $id)
   {
     $authKey = self::__getAuthKey();
@@ -505,6 +548,7 @@ class UsersController extends ApiController
       throw new Error("Not Authorized");
     }
     $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
+    $key->regenerate();
     return $key;
   }
 

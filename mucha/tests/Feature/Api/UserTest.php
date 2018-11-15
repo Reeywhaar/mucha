@@ -2,6 +2,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\User;
+use PHPUnit\Framework\Assert;
 use Tests\TestCase;
 use Tests\Validator as v;
 
@@ -56,9 +57,9 @@ class UserTest extends TestCase
   {
     $this->login();
     $response = $this->callAjax('put', '/api/users', [
-      "id" => "100000",
-      "uid" => "23232",
-      'name' => 'nonexistinguser',
+      "id"    => "100000",
+      "uid"   => "23232",
+      'name'  => 'nonexistinguser',
       'email' => 'stru@gui.com',
     ]);
     $response->assertStatus(400);
@@ -67,11 +68,11 @@ class UserTest extends TestCase
   public function testUpdateLoggedIn()
   {
     $this->login();
-    $user = User::first();
+    $user     = User::first();
     $response = $this->callAjax('put', '/api/users', [
-      "id" => $user->id,
-      "uid" => $user->uid,
-      'name' => "ruster",
+      "id"    => $user->id,
+      "uid"   => $user->uid,
+      'name'  => "ruster",
       'email' => 'stru@gui.com',
     ]);
     $response->assertStatus(204);
@@ -80,12 +81,12 @@ class UserTest extends TestCase
   public function testUpdateLoggedInWithExistantUserName()
   {
     $this->login();
-    $user = User::first();
+    $user     = User::first();
     $response = $this->callAjax('put', '/api/users', [
-      "id" => $user->id,
-      "uid" => $user->uid,
-      'name' => \Auth::user()->name,
-      'email' => 'stru@gui.com',
+      "id"       => $user->id,
+      "uid"      => $user->uid,
+      'name'     => \Auth::user()->name,
+      'email'    => 'stru@gui.com',
       'password' => 'sterzhen',
     ]);
     $response->assertStatus(204);
@@ -130,7 +131,7 @@ class UserTest extends TestCase
   public function testGetApiKey()
   {
     $this->login();
-    $id = \Auth::user()->api_keys->first()->id;
+    $id       = \Auth::user()->api_keys->first()->id;
     $response = $this->callAjax("get", "/api/users/api_keys/" . $id);
     $response->assertStatus(200);
     $content = \json_decode($response->getContent());
@@ -151,7 +152,7 @@ class UserTest extends TestCase
     $this->login();
     $user = \Auth::user();
     $user->createApiKey("jest");
-    $id = $user->api_keys()->where("description", "jest")->first()->id;
+    $id       = $user->api_keys()->where("description", "jest")->first()->id;
     $response = $this->callAjax("put", "/api/users/api_keys/" . $id, [
       "description" => "trololo",
     ]);
@@ -161,8 +162,13 @@ class UserTest extends TestCase
   public function testRegenerateApiKey()
   {
     $this->login();
-    $id = \Auth::user()->api_keys->first()->id;
-    $response = $this->callAjax("put", "/api/users/api_keys/" . $id . "/regenerate");
+    $originalKey = \Auth::user()->api_keys->first();
+    $id          = $originalKey->id;
+    $response    = $this->callAjax("put", "/api/users/api_keys/" . $id . "/regenerate");
+    $key         = \Auth::user()->api_keys->first(function ($key) use ($id) {
+      return $key->id === $id;
+    });
+    Assert::assertNotEquals($originalKey->key, $key->key);
     $response->assertStatus(200);
   }
 
@@ -171,7 +177,7 @@ class UserTest extends TestCase
     $this->login();
     $user = \Auth::user();
     $user->createApiKey("jest");
-    $id = $user->api_keys()->where("description", "jest")->first()->id;
+    $id       = $user->api_keys()->where("description", "jest")->first()->id;
     $response = $this->callAjax("delete", "/api/users/api_keys/" . $id);
     $response->assertStatus(204);
   }
