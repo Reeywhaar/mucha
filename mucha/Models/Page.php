@@ -34,7 +34,7 @@ class Page
     if (!empty(self::$__list)) {
       return self::$__list;
     }
-    $ls           = scandir(base_path("../app/views/pages"));
+    $ls           = scandir(getcwd() . "/app/views/pages");
     self::$__list = array_filter($ls, function ($item) {
       return ends_with($item, ".blade.php");
     });
