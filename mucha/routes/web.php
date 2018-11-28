@@ -7,12 +7,8 @@ Route::get('/dashboard', 'Backend\DashboardController@index')->middleware(["web"
 Route::post('/dashboard/posts/preview', 'Backend\DashboardController@preview')->middleware(["web", "auth", "force-ssl"]);
 Route::get('/dashboard/{all}', 'Backend\DashboardController@index')->where('all', '.*')->middleware(["web", "auth", "force-ssl"]);
 
-
 //front
-
-
 Route::get('/', 'Front\PostsController@page');
-Route::get('/thumbs/{url}', 'Front\ThumbsController@index')->where('url', '.*')->middleware(["web", "throttle:200,1"]);
 Route::get('/search', 'Front\PostsController@search');
 Route::get('/all', 'Front\PostsController@all');
 Route::get('/all/page/{page}', 'Front\PostsController@all');
@@ -26,22 +22,19 @@ Route::get('/page/{page}', 'Front\PostsController@page');
 Route::get('/{note}', 'Front\PagesController@showPage');
 
 Route::get('/tag/{slug}', [
-	'uses' => 'Front\PostsController@tags',
-	'as' => 'showTag',
+  'uses' => 'Front\PostsController@tags',
+  'as'   => 'showTag',
 ]);
 Route::get('/tag/{slug}/page/{page}', 'Front\PostsController@tags');
 Route::get('/{category}', [
-	'uses' => 'Front\PostsController@category',
-	'as' => 'showCategory',
+  'uses' => 'Front\PostsController@category',
+  'as'   => 'showCategory',
 ]);
 Route::get('/{category}/page/{page}', 'Front\PostsController@category');
 Route::get('/{slug}', [
-	'uses' => 'Front\PostsController@showPost',
-	'as' => 'showPost',
+  'uses' => 'Front\PostsController@showPost',
+  'as'   => 'showPost',
 ]);
 Route::get('/{category}/{slug}', [
-	'uses' => 'Front\PostsController@showPostWithCategory',
+  'uses' => 'Front\PostsController@showPostWithCategory',
 ]);
-
-
-

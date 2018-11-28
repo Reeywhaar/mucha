@@ -47,7 +47,7 @@ export function delay(n) {
 }
 
 export async function waitUntil(predicate) {
-	while (!await predicate()) {
+	while (!(await predicate())) {
 		await delay(20);
 	}
 }
@@ -63,7 +63,11 @@ export function pipe(subject, ...fns) {
 }
 
 export function clone(obj) {
-	return pipe(obj, JSON.stringify.bind(JSON), JSON.parse.bind(JSON));
+	return pipe(
+		obj,
+		JSON.stringify.bind(JSON),
+		JSON.parse.bind(JSON)
+	);
 }
 
 export function findFirst(predicate, arr) {
@@ -205,7 +209,7 @@ export function promiseWhatever(promises, onError = () => {}) {
 }
 
 export function sine(width, height, x) {
-	return Math.sin(x * Math.PI / (width / 2)) * height;
+	return Math.sin((x * Math.PI) / (width / 2)) * height;
 }
 
 export function moveItemInArray(arr, from, to) {
@@ -250,4 +254,25 @@ export function downloadFile(file, saveName = "mucha-export") {
 	document.body.appendChild(a);
 	a.click();
 	document.body.removeChild(a);
+}
+
+export function getCookies() {
+	return document.cookie.split(";").reduce((c, x) => {
+		if (!x) return c;
+		const [key, value] = x.split("=");
+		if (!key) return c;
+		c[key.trim()] = value.trim();
+		return c;
+	}, {});
+}
+
+export function memoize(fn) {
+	let cache = null;
+	let cacheSet = false;
+	return () => {
+		if (cacheSet) return cache;
+		cache = fn();
+		cacheSet = true;
+		return cache;
+	};
 }

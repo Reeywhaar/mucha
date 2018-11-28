@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Request;
 
 class UsersController extends ApiController
@@ -90,6 +91,8 @@ class UsersController extends ApiController
       throw new Error('Wrong Password');
     }
     $user = Auth::user();
+    $year = 60 * 24 * 30 * 12 * 4;
+    Cookie::queue("AUTH", $user->getMainToken(), $year, null, null, false, false, true, "strict");
     event(new UserLoginSuccess($user, $ip));
     return;
   }
@@ -115,6 +118,7 @@ class UsersController extends ApiController
   public static function _logout()
   {
     Auth::logout();
+    Cookie::queue(Cookie::forget("AUTH"));
     return null;
   }
 

@@ -1,18 +1,24 @@
 const path = require("path");
 const webpack = require("webpack");
 const VueLoaderPlugin = require("vue-loader/lib/plugin");
+const HtmlWebPackPlugin = require("html-webpack-plugin");
+const ScriptExtHtmlWebpackPlugin = require("script-ext-html-webpack-plugin");
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 
 module.exports = (_, args) => {
-	const root = path.resolve("./mucha/dashboard");
+	const root = path.resolve("./src");
 	const prod = args.mode === "production";
 
 	return {
 		entry: {
-			app: path.resolve(root, "./src/main.js"),
+			app: path.resolve(root, "main.js"),
 		},
+		context: root,
 		output: {
-			filename: prod ? "[name].min.js" : "[name].js",
-			path: path.resolve(root, "./dist"),
+			filename: "[name].js",
+			chunkFilename: "[name].bundle.js",
+			path: path.resolve("./dist"),
+			publicPath: "/mucha/dashboard/dist/",
 		},
 		module: {
 			rules: [
@@ -47,13 +53,37 @@ module.exports = (_, args) => {
 			],
 		},
 		plugins: [
+			new HtmlWebPackPlugin({
+				template: "index.html",
+				filename: "index.html",
+				hash: true,
+				inject: "head",
+			}),
+			new ScriptExtHtmlWebpackPlugin({
+				defaultAttribute: "defer",
+			}),
 			new VueLoaderPlugin(),
-			new webpack.optimize.ModuleConcatenationPlugin(),
+			new webpack.DefinePlugin({
+				"process.env.NODE_ENV": JSON.stringify(
+					args.mode === "development" ? "development" : "production"
+				),
+				ENV: JSON.stringify(
+					args.mode === "development" ? "development" : "production"
+				),
+			}),
 		],
 		optimization: {
-			minimize: prod,
+			minimize: !(args.hasOwnProperty("mode") && args.mode === "development"),
+			runtimeChunk: "single",
 			splitChunks: {
-				chunks: "all",
+				cacheGroups: {
+					vendors: {
+						test: /[\\/]node_modules[\\/]/,
+						name: "vendors",
+						enforce: true,
+						chunks: "initial",
+					},
+				},
 			},
 		},
 		devtool: false,

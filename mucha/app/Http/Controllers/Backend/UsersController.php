@@ -2,14 +2,13 @@
 
 use App\Http\Controllers\Api\UsersController as UserApi;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Request;
 
 class UsersController extends \App\Http\Controllers\Controller
 {
   public static function login()
   {
-    if (!self::isGuest()) {
+    if (self::isUser()) {
       return redirect('/dashboard');
     } else {
       return view('back/login');
@@ -18,7 +17,7 @@ class UsersController extends \App\Http\Controllers\Controller
 
   public static function logout()
   {
-    Auth::logout();
+    UserApi::_logout();
     return redirect('/users/login');
   }
 

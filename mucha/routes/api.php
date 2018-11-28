@@ -1,5 +1,6 @@
 <?php
 
+Route::get('/config', 'ApiController@config')->middleware("private-api");
 Route::get('/preferences', 'PreferencesController@get')->middleware("private-api");
 Route::put('/preferences', 'PreferencesController@put')->middleware("private-api");
 

@@ -1,17 +1,17 @@
 <?php
 return [
 
-  'name' => 'mucha',
+  'name'                 => 'mucha',
 
-  'env' => env('APP_ENV', 'production'),
+  'env'                  => env('APP_ENV', 'production'),
 
-  'tmp' => env('APP_TMP', env("TMP_DIR")),
+  'tmp'                  => env('APP_TMP', env("TMP_DIR")),
 
-  'title' => "Mucha",
+  'title'                => "Mucha",
 
-  'description' => "Mucha Site Engine",
+  'description'          => "Mucha Site Engine",
 
-  'posts_per_page' => 15,
+  'posts_per_page'       => 15,
 
   /*
   |--------------------------------------------------------------------------
@@ -19,13 +19,13 @@ return [
   |--------------------------------------------------------------------------
    */
 
-  'static_path' => "/static",
+  'static_path'          => "/static",
 
-  'static_path_url' => "/static",
+  'static_path_url'      => "/static",
 
-  'image_path' => "/pics",
+  'image_path'           => "/pics",
 
-  'thumbs_directory' => "/mucha/storage/app/thumbs",
+  'thumbs_directory'     => "/mucha/storage/app/thumbs",
 
   'thumbs_directory_url' => "/mucha/storage/app/thumbs",
 
@@ -40,7 +40,7 @@ return [
   |
    */
 
-  'debug' => env('APP_DEBUG', false),
+  'debug'                => env('APP_DEBUG', false),
 
   /*
   |--------------------------------------------------------------------------
@@ -53,7 +53,7 @@ return [
   |
    */
 
-  'url' => env('APP_URL', (function () {
+  'url'                  => env('APP_URL', (function () {
     if (isset($_SERVER) && isset($_SERVER['HTTP_HOST'])) {
       return "//" . $_SERVER['HTTP_HOST'];
     }
@@ -68,7 +68,7 @@ return [
   | Should ssl be forced to access dashboard and users routes
   |
    */
-  'forcessl' => env('FORCESSL', true),
+  'forcessl'             => env('FORCESSL', true),
 
   /*
   |--------------------------------------------------------------------------
@@ -81,7 +81,7 @@ return [
   |
    */
 
-  'timezone' => 'UTC',
+  'timezone'             => 'UTC',
 
   /*
   |--------------------------------------------------------------------------
@@ -94,7 +94,7 @@ return [
   |
    */
 
-  'locale' => 'en',
+  'locale'               => 'en',
 
   /*
   |--------------------------------------------------------------------------
@@ -107,7 +107,7 @@ return [
   |
    */
 
-  'fallback_locale' => 'en',
+  'fallback_locale'      => 'en',
 
   /*
   |--------------------------------------------------------------------------
@@ -120,9 +120,9 @@ return [
   |
    */
 
-  'key' => env('APP_KEY', 'Gon^%$*n$aMake89Roote*874uJ8KJje'),
+  'key'                  => env('APP_KEY', 'Gon^%$*n$aMake89Roote*874uJ8KJje'),
 
-  'cipher' => "AES-256-CBC",
+  'cipher'               => "AES-256-CBC",
 
   /*
   |--------------------------------------------------------------------------
@@ -135,7 +135,7 @@ return [
   |
    */
 
-  'providers' => [
+  'providers'            => [
 
     /*
      * Laravel Framework Service Providers...
@@ -190,40 +190,39 @@ return [
   |
    */
 
-  'aliases' => [
-
-    'App' => Illuminate\Support\Facades\App::class,
-    'Artisan' => Illuminate\Support\Facades\Artisan::class,
-    'Auth' => Illuminate\Support\Facades\Auth::class,
-    'Blade' => Illuminate\Support\Facades\Blade::class,
-    'Bus' => Illuminate\Support\Facades\Bus::class,
-    'Cache' => Illuminate\Support\Facades\Cache::class,
-    'Config' => Illuminate\Support\Facades\Config::class,
-    'Cookie' => Illuminate\Support\Facades\Cookie::class,
-    'Crypt' => Illuminate\Support\Facades\Crypt::class,
-    'DB' => Illuminate\Support\Facades\DB::class,
-    'Eloquent' => Illuminate\Database\Eloquent\Model::class,
-    'Event' => Illuminate\Support\Facades\Event::class,
-    'File' => Illuminate\Support\Facades\File::class,
-    'Hash' => Illuminate\Support\Facades\Hash::class,
-    'Input' => Illuminate\Support\Facades\Input::class,
+  'aliases'              => [
+    'App'       => Illuminate\Support\Facades\App::class,
+    'Artisan'   => Illuminate\Support\Facades\Artisan::class,
+    'Auth'      => Illuminate\Support\Facades\Auth::class,
+    'Blade'     => Illuminate\Support\Facades\Blade::class,
+    'Bus'       => Illuminate\Support\Facades\Bus::class,
+    'Cache'     => Illuminate\Support\Facades\Cache::class,
+    'Config'    => Illuminate\Support\Facades\Config::class,
+    'Cookie'    => Illuminate\Support\Facades\Cookie::class,
+    'Crypt'     => Illuminate\Support\Facades\Crypt::class,
+    'DB'        => Illuminate\Support\Facades\DB::class,
+    'Eloquent'  => Illuminate\Database\Eloquent\Model::class,
+    'Event'     => Illuminate\Support\Facades\Event::class,
+    'File'      => Illuminate\Support\Facades\File::class,
+    'Hash'      => Illuminate\Support\Facades\Hash::class,
+    'Input'     => Illuminate\Support\Facades\Input::class,
     'Inspiring' => Illuminate\Foundation\Inspiring::class,
-    'Lang' => Illuminate\Support\Facades\Lang::class,
-    'Log' => Illuminate\Support\Facades\Log::class,
-    'Mail' => Illuminate\Support\Facades\Mail::class,
-    'Password' => Illuminate\Support\Facades\Password::class,
-    'Queue' => Illuminate\Support\Facades\Queue::class,
-    'Redirect' => Illuminate\Support\Facades\Redirect::class,
-    'Redis' => Illuminate\Support\Facades\Redis::class,
-    'Request' => Illuminate\Support\Facades\Request::class,
-    'Response' => Illuminate\Support\Facades\Response::class,
-    'Route' => Illuminate\Support\Facades\Route::class,
-    'Schema' => Illuminate\Support\Facades\Schema::class,
-    'Session' => Illuminate\Support\Facades\Session::class,
-    'Storage' => Illuminate\Support\Facades\Storage::class,
-    'URL' => Illuminate\Support\Facades\URL::class,
+    'Lang'      => Illuminate\Support\Facades\Lang::class,
+    'Log'       => Illuminate\Support\Facades\Log::class,
+    'Mail'      => Illuminate\Support\Facades\Mail::class,
+    'Password'  => Illuminate\Support\Facades\Password::class,
+    'Queue'     => Illuminate\Support\Facades\Queue::class,
+    'Redirect'  => Illuminate\Support\Facades\Redirect::class,
+    'Redis'     => Illuminate\Support\Facades\Redis::class,
+    'Request'   => Illuminate\Support\Facades\Request::class,
+    'Response'  => Illuminate\Support\Facades\Response::class,
+    'Route'     => Illuminate\Support\Facades\Route::class,
+    'Schema'    => Illuminate\Support\Facades\Schema::class,
+    'Session'   => Illuminate\Support\Facades\Session::class,
+    'Storage'   => Illuminate\Support\Facades\Storage::class,
+    'URL'       => Illuminate\Support\Facades\URL::class,
     'Validator' => Illuminate\Support\Facades\Validator::class,
-    'View' => Illuminate\Support\Facades\View::class,
+    'View'      => Illuminate\Support\Facades\View::class,
 
   ],
 

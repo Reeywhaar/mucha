@@ -18,6 +18,34 @@ import UserComponent from "./components/user.vue";
 import NotFoundComponent from "./components/notFound.vue";
 
 async function main() {
+	try {
+		await Api.getConfig();
+	} catch (e) {
+		if (e.message === "Unauthorized") {
+			new Vue({
+				el: ".app",
+				template: `
+					<div style="padding: 2em;">
+						<h1>Unauthorized</h1>
+						<a href="/users/logout">Log Out</a>
+					</div>
+				`,
+			});
+		} else {
+			new Vue({
+				el: ".app",
+				template: `
+					<div style="padding: 2em;">
+						<h1>Error</h1>
+						<p>Read log</p>
+					</div>
+				`,
+			});
+		}
+		console.error(e);
+		return;
+	}
+
 	Vue.use(VueRouter);
 	Vue.use(Vuex);
 

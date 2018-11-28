@@ -5,9 +5,6 @@ const dashboardBaseURL = document
 const dashboardStaticBaseURL = document
 	.querySelector("meta[name=dashboard_static_base]")
 	.getAttribute("content");
-const uploadPath = document
-	.querySelector("meta[name=upload_path]")
-	.getAttribute("content");
 
 export default class Config {
 	static baseURL = (url = "") => {
@@ -22,11 +19,8 @@ export default class Config {
 	static staticURL = (url = "") => {
 		return "/static" + url;
 	};
-	static uploadPath = (url = "") => {
-		return uploadPath;
-	};
 	static isImageMime(mime) {
-		return ["image/jpeg", "image/gif", "image/png"].indexOf(mime) > -1;
+		return ["image/jpeg", "image/gif", "image/png"].indexOf(mime) !== -1;
 	}
 	static isTextMime(mime) {
 		return mime.indexOf("text/") === 0;

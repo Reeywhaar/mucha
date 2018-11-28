@@ -1,0 +1,17 @@
+version: '3'
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile.dev
+        image: "vyrtsev/mucha-builder"
+        container_name: "mucha-builder"
+        volumes:
+            - ./mucha/dashboard/src:/app/src:ro
+            - ./mucha/dashboard/dist:/app/dist
+            - ./makefile:/app/makefile:ro
+            - ./webpack.config.js:/app/webpack.config.js:ro
+            - ./sync-packages.sh:/app/sync-packages.sh:ro
+            - ./package.json:/app/package.json.host
+            - ./package-lock.json:/app/package-lock.json.host

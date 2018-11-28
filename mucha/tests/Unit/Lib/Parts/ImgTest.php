@@ -15,10 +15,10 @@ class ImgTest extends TestCase
   }
   public function testExistent()
   {
-    $p = new Img('/pics/gift_2.jpg', 'The Gift');
+    $p = new Img('/pics/party-first.jpg', 'The Gift');
     $this->assertEquals($p->title, 'The Gift');
-    $this->assertEquals($p->width, 521);
-    $this->assertEquals($p->height, 469);
+    $this->assertEquals($p->width, 900);
+    $this->assertEquals($p->height, 1082);
   }
   public function testRemote()
   {

@@ -7,16 +7,14 @@ import {
 	substrUntil,
 	sluggify,
 	retry,
+	getCookies,
+	memoize,
 } from "./tools.js";
-import Date from "./date.js";
+import CDate from "./date.js";
 import Config from "./config.js";
 
 export default class API {
-	static csrfToken = () =>
-		document.querySelector("meta[name=csrf_token]").getAttribute("content");
-	static apiKey = () =>
-		"BEARER " +
-		document.querySelector("meta[name=api_key]").getAttribute("content");
+	static apiKey = () => "BEARER " + getCookies().AUTH;
 	static ajaxHeaders = () => ({
 		Authorization: API.apiKey(),
 		Accept: "application/json",
@@ -70,7 +68,7 @@ export default class API {
 		if (Config.isImageMime(file.type)) {
 			const uploaded = await API.upload(
 				file,
-				await Config.uploadPath(),
+				(await API.getConfig())["image_path"],
 				() => {}
 			);
 			const dummy = API.postParts.img.dummy();
@@ -114,8 +112,8 @@ export default class API {
 			}),
 			script: "",
 			status: "draft",
-			created_at: Date.now(),
-			published_at: Date.now(),
+			created_at: CDate.now(),
+			published_at: CDate.now(),
 			meta: [],
 		};
 	}
@@ -165,6 +163,10 @@ export default class API {
 	static stripPosts(posts) {
 		return posts.map(API.stripPost);
 	}
+
+	static getConfig = memoize(async () => {
+		return await API.requestJson("/api/config");
+	});
 
 	static async getUser() {
 		const user = await API.requestJson("/api/users");
@@ -440,9 +442,11 @@ export default class API {
 			method: "PUT",
 		});
 		if (data.description === Config.reservedApiKey) {
-			document
-				.querySelector("meta[name=api_key]")
-				.setAttribute("content", data.token);
+			const date = new Date();
+			date.setFullYear(date.getFullYear() + 4);
+			document.cookie = `AUTH=${
+				data.token
+			};expires=${date.toUTCString()};path=/`;
 		}
 		return data.token;
 	}
