@@ -24,12 +24,10 @@ watch:
 
 .PHONY: laravel.clear
 laravel.clear:
-	cd mucha && \
 	./artisan cache:clear && \
 	./artisan route:clear && \
 	./artisan config:clear
 
 .PHONY: test
 test:
-	cd mucha && \
 	phpunit ./

@@ -4,10 +4,10 @@ const VueLoaderPlugin = require("vue-loader/lib/plugin");
 const HtmlWebPackPlugin = require("html-webpack-plugin");
 const ScriptExtHtmlWebpackPlugin = require("script-ext-html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const CopyWebpackPlugin = require("copy-webpack-plugin");
 
 module.exports = (_, args) => {
 	const root = path.resolve("./src");
-	const prod = args.mode === "production";
 
 	return {
 		entry: {
@@ -18,7 +18,7 @@ module.exports = (_, args) => {
 			filename: "[name].js",
 			chunkFilename: "[name].bundle.js",
 			path: path.resolve("./dist"),
-			publicPath: "/mucha/dashboard/dist/",
+			publicPath: "/dashboard/dist/",
 		},
 		module: {
 			rules: [
@@ -62,6 +62,7 @@ module.exports = (_, args) => {
 			new ScriptExtHtmlWebpackPlugin({
 				defaultAttribute: "defer",
 			}),
+			new CopyWebpackPlugin([{ from: "./img", to: "img" }]),
 			new VueLoaderPlugin(),
 			new webpack.DefinePlugin({
 				"process.env.NODE_ENV": JSON.stringify(

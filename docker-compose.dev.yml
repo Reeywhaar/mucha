@@ -8,8 +8,8 @@ services:
         image: "vyrtsev/mucha-builder"
         container_name: "mucha-builder"
         volumes:
-            - ./mucha/dashboard/src:/app/src:ro
-            - ./mucha/dashboard/dist:/app/dist
+            - ./dashboard/src:/app/src:ro
+            - ./dashboard/dist:/app/dist
             - ./makefile:/app/makefile:ro
             - ./webpack.config.js:/app/webpack.config.js:ro
             - ./sync-packages.sh:/app/sync-packages.sh:ro

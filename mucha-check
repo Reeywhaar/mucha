@@ -1,0 +1,139 @@
+#!/usr/bin/env php
+<?php
+define("DS", DIRECTORY_SEPARATOR);
+
+// Working directory path
+$cwd = getcwd();
+
+// Mucha's directory
+$root = dirname(__FILE__);
+
+// Directory with template files required for installation
+$assets = $root . DS . "assets";
+
+require_once "vendor/autoload.php";
+
+// import Check helper class
+require_once $root . DS . "mucha-check-lib.php";
+
+// Queue of actions to be done while installing
+$actions = [
+  [
+    "name"   => "create .env",
+    "if"     => function () use ($cwd, $root, $assets) {
+      return !file_exists($cwd . DS . ".env");
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $src  = $assets . DS . ".env";
+      $dest = $cwd . DS . ".env";
+      Check::shell("cp -r \"${src}\" \"${dest}\"");
+    },
+  ],
+  [
+    "name"   => "create index.php",
+    "if"     => function () use ($cwd, $root, $assets) {
+      return !file_exists($cwd . DS . "index.php");
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $src  = $assets . DS . "index.php";
+      $dest = $cwd . DS . "index.php";
+      Check::shell("cp -r \"${src}\" \"${dest}\"");
+    },
+  ],
+  [
+    "name"   => "create .htaccess",
+    "if"     => function () use ($cwd, $root, $assets) {
+      return !file_exists($cwd . DS . ".htaccess");
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $src  = $assets . DS . ".htaccess";
+      $dest = $cwd . DS . ".htaccess";
+      Check::shell("cp -r \"${src}\" \"${dest}\"");
+    },
+  ],
+  [
+    "name"   => "create app directory",
+    "if"     => function () use ($cwd, $root, $assets) {
+      return !file_exists($cwd . DS . "app");
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $src  = $assets . DS . ".app";
+      $dest = $cwd . DS . ".app";
+      Check::shell("cp -r \"${src}\" \"${dest}\"");
+    },
+  ],
+  [
+    "name"   => "create config directory",
+    "if"     => function () use ($cwd, $root, $assets) {
+      return !file_exists($cwd . DS . "config");
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $src  = $assets . DS . "config";
+      $dest = $cwd . DS . "config";
+      Check::shell("cp -r \"${src}\" \"${dest}\"");
+    },
+  ],
+  [
+    "name"   => "create bootstrap/cache directory",
+    "if"     => function () use ($cwd, $root, $assets) {
+      $cachedir = $root . DS . "bootstrap" . DS . "cache";
+      $exists   = file_exists($cachedir);
+      $is_dir   = is_dir($cachedir);
+      if (!$is_dir) {
+        throw new Error($cachedir . " present but is not a directory");
+      }
+      return !file_exists($cachedir);
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $cachedir = $root . DS . "bootstrap" . DS . "cache";
+      Check::shell("mkdir -p \"${cachedir}\"");
+      Check::shell("chmod -R 777 \"${cachedir}\"");
+    },
+  ],
+  [
+    "name"   => "create storage directories",
+    "if"     => function () use ($cwd, $root, $assets) {
+      $rootdir       = $root . DS . "storage";
+      $subdirs       = ["app", "logs", "framework" . DS . "cache", "framework" . DS . "sessions", "framework" . DS . "views"];
+      $subdirs_exist = array_map(function ($item) use ($rootdir) {
+        return file_exists($rootdir . DS . $item);
+      }, $subdirs);
+      $exists = file_exists($rootdir);
+      $is_dir = is_dir($rootdir);
+      if (!$is_dir) {
+        throw new Error($rootdir . " present but is not a directory");
+      }
+      return !file_exists($rootdir) || in_array(false, $subdirs_exist);
+    },
+    "action" => function () use ($cwd, $root, $assets) {
+      $rootdir = $root . DS . "storage";
+      $subdirs = ["app", "logs", "framework" . DS . "cache", "framework" . DS . "sessions", "framework" . DS . "views"];
+      foreach ($subdirs as $dir) {
+        $path = $rootdir . DS . $dir;
+        Check::shell("mkdir -p \"${path}\"");
+        Check::shell("chmod -R 777 \"${path}\"");
+      }
+    },
+  ],
+  [
+    "name"   => "artisan: discover packages",
+    "action" => function () use ($cwd, $root, $assets) {
+      Check::shell($root . "/artisan package:discover");
+    },
+  ],
+  [
+    "name"   => "artisan: migrate",
+    "action" => function () use ($cwd, $root, $assets) {
+      Check::shell($root . "/artisan migrate", false);
+    },
+  ],
+];
+
+echo "Installing...\n\n";
+foreach ($actions as $action) {
+  if (!array_key_exists("if", $action) || ($action["if"])()) {
+    echo "- " . $action["name"] . "\n";
+    ($action["action"])();
+  }
+}
+echo "\nDone!\n";

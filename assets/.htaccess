@@ -1,0 +1,28 @@
+# MUCHA BLOCK #
+
+# / to mucha
+RewriteRule ^$ /index.php [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/dashboard/dist/(.*)$
+RewriteRule ^ /vendor/reeywhaar/mucha/dashboard/dist/%1 [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/dashboard/?(.*)$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ /vendor/reeywhaar/mucha/dashboard/dist/index.html [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/app/assets/
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/mucha/storage/app/thumbs/(.*)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ /vendor/reeywhaar/mucha/storage/app/thumbs/%1 [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/static/
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [QSA,END]
+
+# all app to mucha
+RewriteRule (.*) /index.php [QSA,END]
+
+# END MUCHA BLOCK #
