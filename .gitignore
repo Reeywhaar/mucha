@@ -2,6 +2,7 @@
 tmp
 /static
 /vendor
+/node_modules
 /bootstrap/cache/*
 !/bootstrap/cache/.gitkeep
 /storage/app/*
