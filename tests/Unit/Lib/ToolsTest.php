@@ -13,6 +13,7 @@ class ToolsTest extends TestCase
     };
     $this->assertEquals('mens-health-magazine', $f("Men's Health Magazine"));
     $this->assertEquals('medium:cg', $f("Medium:CG"));
+    $this->assertEquals('2019', $f("2019"));
     $this->assertEquals('creative', $f("crea!@#$%^&*()tive"));
     $this->assertEquals('bang-bang-studio', $f("Bang! Bang! Studio"));
   }

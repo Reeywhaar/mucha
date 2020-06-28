@@ -7,7 +7,7 @@ class Tools
   {
     $text = strtolower($text);
     $text = preg_replace('/(\'|\"|!|@|#|\$|%|\^|&|\*|\(|\))+/u', '', $text);
-    $text = preg_replace('/( |\d|\')+/u', '-', $text);
+    $text = preg_replace('/( |\')+/u', '-', $text);
     $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
     $text = trim($text, '-');
 
