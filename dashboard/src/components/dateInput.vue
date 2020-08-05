@@ -1,6 +1,6 @@
 <template>
 	<div class="date-input">
-		<input class="date-input__input" v-model="inputValue" @input.prevent readonly @keydown="keyDown">
+		<input class="date-input__input" v-model="inputValue" @input.prevent @keydown="keyDown">
 		<span class="date-input__now-button" @click="now">now</span>
 	</div>
 </template>
