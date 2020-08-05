@@ -1,7 +1,7 @@
 <template>
 	<div class="preset-editor" v-if="data">
 		<template v-for="(item, index) in data">
-			<div class="item-form preset-item-values" :key="item.key">
+			<div class="item-form preset-item-values" :key="item.refkey">
 				<input class="item-form__input" v-model="item.key"   placeholder="key">
 				<input class="item-form__input" v-model="item.value" placeholder="value">
 			</div>
@@ -82,7 +82,7 @@
 </style>
 
 <script>
-import { clone, findWithProp } from "../../tools.js";
+import { clone } from "../../tools.js";
 
 export default {
 	props: ["type"],
@@ -102,7 +102,8 @@ export default {
 			}
 			this.data = clone(
 				this.$store.state.preferences["field_presets"][val] || []
-			);
+			).map(item => ({...item, refkey: item.key}));
+			console.log(this.data)
 		},
 	},
 	methods: {
@@ -122,7 +123,7 @@ export default {
 		},
 		add() {
 			if (!(this.newItem.key && this.newItem.value)) return;
-			if (findWithProp(this.data, "key", this.newItem.key)) return;
+			if (!!this.data.find(item => item.key === this.newItem.key)) return;
 			this.data.push(clone(this.newItem));
 			this.newItem.key = "";
 			this.newItem.value = "";
@@ -130,7 +131,7 @@ export default {
 		save() {
 			this.$store.dispatch("change preset", {
 				type: this.type,
-				preset: this.data,
+				preset: this.data.map(item => ({key: item.key, value: item.value})),
 			});
 			this.$emit("save");
 		},
