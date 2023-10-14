@@ -14,7 +14,7 @@
 @endif
 
 @if ($part['type'] === 'text')
-	@if(array_key_exists('text', $part))
+	@if(property_exists($part, 'text'))
 		<div class="text-part post-part post__part">
 			<div class="text-part__content-container">
 				<div class="text-part__content">
@@ -26,7 +26,7 @@
 @endif
 
 @if ($part['type'] === 'embed')
-	@if(array_key_exists('src', $part))
+	@if(property_exists($part, 'src'))
 		<div class="embed-part post-part post__part">
 			<div class="embed-part__content-container">
 				<iframe src="{{$part['src']}}" frameborder="0" class="embed-part__frame"></iframe>

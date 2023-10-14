@@ -162,6 +162,6 @@ class PostsController extends Controller
     if ($posts->count() === 0) {
       return view('front/search/empty');
     };
-    return view('front/index', ["posts" => $posts, "title" => "Search \"${search}\""]);
+    return view('front/index', ["posts" => $posts, "title" => "Search \"{$search}\""]);
   }
 }

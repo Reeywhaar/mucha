@@ -1,4 +1,4 @@
-<article class="post {{implode(@$classes ?? ['main-footer'], ' ')}}" data-href='{{$post->link}}'>
+<article class="post {{implode(' ', @$classes ?? ['main-footer'])}}" data-href='{{$post->link}}'>
 	<h2 class="post__title">
 		<a class="post__link" href="{{$post->link}}">
 			<span>{{$post['title']}}</span>

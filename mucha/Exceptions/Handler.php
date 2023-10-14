@@ -33,7 +33,7 @@ class Handler extends ExceptionHandler
    * @param  \Exception  $e
    * @return void
    */
-  public function report(Exception $e)
+  public function report(\Throwable $e)
   {
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {
       \Log::warning('cought Token Mismatch Exception', ['ip' => RequestStatic::ip()]);
@@ -49,7 +49,7 @@ class Handler extends ExceptionHandler
    * @param  \Exception  $e
    * @return \Illuminate\Http\Response
    */
-  public function render($request, Exception $e): Response
+  public function render($request, \Throwable $e): Response
   {
     if (!empty($request->route()) && $request->route()->getPrefix() === 'api') {
       return $this->renderApi($e);
