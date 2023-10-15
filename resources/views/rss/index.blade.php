@@ -20,7 +20,7 @@
 		<item>
 			<title>{{$post['title']}}</title>
 			<author>reeywhaar@gmail.com</author>
-			<category>{{$post['category']['name']}}</category>
+			<category>{{$post->category?->name ?? ""}}</category>
 			<link>{{$post['link']}}</link>
 			<guid isPermalink='true'>{{$post['link']}}</guid>
 			<pubDate>{{dateToRssFormat($post['created_at'])}}</pubDate>
