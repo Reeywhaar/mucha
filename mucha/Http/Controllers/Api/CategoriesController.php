@@ -28,7 +28,7 @@ class CategoriesController extends ApiController
         "popularity",
       ];
       $sortString = implode('|', $sorts);
-      $sortRegex  = "/^(${sortString})(\.(asc|desc))?$/";
+      $sortRegex  = "/^({$sortString})(\.(asc|desc))?$/";
       return !!preg_match($sortRegex, $sort) ? true : false;
     };
 
