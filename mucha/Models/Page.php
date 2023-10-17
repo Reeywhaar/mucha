@@ -1,4 +1,6 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use \Error;
 
@@ -9,7 +11,7 @@ class Page
 
   public function __construct(string $name)
   {
-    foreach (self::__getList() as $item) {
+    foreach (self::getList() as $item) {
       if ("{$name}.blade.php" === $item) {
         $this->name = $name;
         return;
@@ -29,14 +31,14 @@ class Page
     return url($this->name);
   }
 
-  private static function __getList(): array
+  private static function getList(): array
   {
     if (!empty(self::$__list)) {
       return self::$__list;
     }
     $ls           = scandir(getcwd() . "/app/views/pages");
     self::$__list = array_filter($ls, function ($item) {
-      return ends_with($item, ".blade.php");
+      return str_ends_with($item, ".blade.php");
     });
     return self::$__list;
   }
@@ -44,7 +46,7 @@ class Page
   public static function getPages(): array
   {
     return array_map(function ($x) {
-      return new self(str_before($x, ".blade.php"));
-    }, self::__getList());
+      return new self(strstr($x, ".blade.php", true));
+    }, self::getList());
   }
 }

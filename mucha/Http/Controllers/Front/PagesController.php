@@ -1,4 +1,6 @@
-<?php namespace Mucha\Http\Controllers\Front;
+<?php
+
+namespace Mucha\Http\Controllers\Front;
 
 use Mucha\Http\Controllers\Controller;
 use Mucha\Http\Controllers\Front\PostsController;
