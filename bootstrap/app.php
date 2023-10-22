@@ -1,5 +1,7 @@
 <?php
 
+\Mucha\Lib\Preflight::ensure_storage();
+
 $app = new \Mucha\Lib\MuchaApplication(dirname(__DIR__));
 
 $app->singleton(
