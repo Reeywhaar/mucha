@@ -1,4 +1,6 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
+
+namespace Mucha\Http\Controllers\Api;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -6,7 +8,6 @@ use Mucha\Exceptions\ExtException as Error;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Post;
-use Mucha\Models\User;
 
 class PostsController extends ApiController
 {

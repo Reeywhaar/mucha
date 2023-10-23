@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Http;
 
 use Illuminate\Foundation\Http\Kernel as HttpKernel;

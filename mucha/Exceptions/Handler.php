@@ -1,13 +1,16 @@
-<?php namespace Mucha\Exceptions;
+<?php
+
+namespace Mucha\Exceptions;
 
 use Exception;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Request as RequestStatic;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Response;
 use Mucha\Exceptions\ExtException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+
+use function Laravel\Prompts\text;
 
 class Handler extends ExceptionHandler
 {
@@ -36,7 +39,7 @@ class Handler extends ExceptionHandler
   public function report(\Throwable $e)
   {
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {
-      \Log::warning('cought Token Mismatch Exception', ['ip' => RequestStatic::ip()]);
+      Log::warning('cought Token Mismatch Exception', ['ip' => Request::ip()]);
       return;
     }
     return parent::report($e);
@@ -47,13 +50,18 @@ class Handler extends ExceptionHandler
    *
    * @param  \Illuminate\Http\Request  $request
    * @param  \Exception  $e
-   * @return \Illuminate\Http\Response
    */
-  public function render($request, \Throwable $e): Response
+  public function render($request, \Throwable $e)
   {
-    if (!empty($request->route()) && $request->route()->getPrefix() === 'api') {
-      return $this->renderApi($e);
+    if ($request->wantsJson()) {
+      if (Config::get("app.env") === "local") {
+        return Response::json(['error' => true, "message" => $e->getMessage(), "trace" => $e->getTrace()], 500);
+      } else {
+        return Response::json(['error' => true, "message" => "Something bad happened"], 500);
+      }
     }
+
+
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {
       $response = "CSRF violation";
       $code     = 401;
@@ -61,31 +69,14 @@ class Handler extends ExceptionHandler
       $response = "Method not allowed";
       $code     = 405;
     } else if ($e instanceof ExtException) {
-      $response = \Config::get('app.env') === 'local' ? $e->getFull() : 'Something went wrong';
+      $response = Config::get('app.env') === 'local' ? $e->getFull() : 'Something went wrong';
       $code     = 401;
     } else {
       $r        = parent::render($request, $e);
       $response = $r->getContent();
-      $code     = $r->status();
+      $code     = $r->getStatusCode();
     }
 
-    if ($request->wantsJson()) {
-      $response = ['error' => $response];
-    }
-    return new Response($response, $code);
-  }
-
-  public function renderApi($error)
-  {
-    if (\Config::get("app.env") !== "local") {
-      return new Response("Something went wrong", 500);
-    };
-    $msg = $error instanceof ExtException ? $error->getFull() : $error->getMessage();
-    \ob_start();
-    print("<b>Error occured</b>: " . $msg);
-    dump($error->getTrace());
-    $output = ob_get_contents();
-    ob_end_clean();
-    return new Response($output, 500);
+    return Response::make($response, $code);
   }
 }

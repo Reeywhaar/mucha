@@ -1,8 +1,11 @@
-<?php namespace Mucha\Http\Middleware;
+<?php
+
+namespace Mucha\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Mucha\Lib\RestResponse as Re;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Response;
 
 class WrapErrorToJSON
 {
@@ -17,14 +20,21 @@ class WrapErrorToJSON
   public function handle(Request $request, Closure $next)
   {
     $response = $next($request);
-    if ($request->wantsJson() && inRange($response->getStatusCode(), 400, 599)) {
-      return new Re([
-        'error'     => $response->getContent(),
-        'errorCode' => $response->getStatusCode(),
-      ], $response->getStatusCode());
+    if (!empty($response->exception)) {
+      if (Config::get("app.env") !== "local") {
+        return Response::json([
+          'error' => "Something bad happened",
+          'status' => $response->getStatusCode() ?? 500,
+        ], $response->getStatusCode() ?? 500);
+      } else {
+        return Response::json([
+          'error' => $response->exception->getMessage(),
+          "trace" => $response->exception->getTrace(),
+          'status' => $response->getStatusCode() ?? 500,
+        ], $response->getStatusCode() ?? 500);
+      }
     }
 
     return $response;
   }
-
 }
