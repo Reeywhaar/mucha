@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Lib\Parts;
 
 use Mucha\Lib\Parts\Base;
@@ -10,6 +11,12 @@ use Throwable;
 class Img extends Base
 {
   public $type = 'img';
+  public $src;
+  public $title;
+  public $alt;
+  public $width;
+  public $height;
+  public $custom;
 
   public function __construct(
     string $src,
