@@ -33,9 +33,9 @@ return [
    * Directory to store thumbnails of images in dashboard
    * If decided to change, be sure also edit .htaccess accordingly
    */
-  'thumbs_directory'     => "/mucha/storage/app/thumbs",
+  'thumbs_directory'     => "/thumbs",
 
-  'thumbs_directory_url' => "/mucha/storage/app/thumbs",
+  'thumbs_directory_url' => "/thumbs",
 
   /*
   |--------------------------------------------------------------------------

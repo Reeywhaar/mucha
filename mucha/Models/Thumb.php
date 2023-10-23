@@ -3,7 +3,6 @@
 namespace Mucha\Models;
 
 use claviska\SimpleImage;
-use Error;
 use Illuminate\Support\Facades\Config;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\FileController;
@@ -15,7 +14,7 @@ class Thumb
 
   public static function init()
   {
-    self::$root = File::resolve(dirname(base_path()), Config::get("app.thumbs_directory"));
+    self::$root = File::resolve(storage_path(), Config::get("app.thumbs_directory"));
     if (!is_dir(self::$root)) {
       mkdir(self::$root);
     };
@@ -96,7 +95,7 @@ class Thumb
   public static function get($url, int $maxWidth = null, int $maxHeight = null)
   {
     $original = FileController::abs("/" . $url);
-    passes(is_file($original), ExtException::exposed("File not exists", 400));
+    passes(is_file($original), ExtException::exposed("File \"$url\" not exists", 400));
     passes(self::isImage($original), ExtException::exposed("File is not image", 400));
     $hash          = self::getHash($url, $maxWidth, $maxHeight);
     $thumbLocation = self::abs($hash);

@@ -2,12 +2,12 @@
   <div class="icon">
     <img
       class="icon__image"
-      :class="{'icon__thumb': isImage, 'icon__image-empty': !loaded}"
+      :class="{ icon__thumb: isImage, 'icon__image-empty': !loaded }"
       :style="style"
       :src="icon"
       @load="loaded = true"
-    >
-    <div class="icon__ext" v-if="ext" :style="extStyle">{{ext}}</div>
+    />
+    <div class="icon__ext" v-if="ext" :style="extStyle">{{ ext }}</div>
   </div>
 </template>
 
@@ -89,7 +89,7 @@ export default {
       }
       if (isImage(this.url)) {
         return this.$config.baseURL(
-          `/thumbs${this.url}?width=${parseInt(
+          `/internal/thumbs${this.url}?width=${parseInt(
             this.trueSize,
             10
           )}&height=${parseInt(this.trueSize, 10)}`

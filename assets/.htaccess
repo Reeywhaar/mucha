@@ -14,13 +14,13 @@ RewriteCond %{REQUEST_URI} ^/app/assets/
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [QSA,END]
 
-RewriteCond %{REQUEST_URI} ^/mucha/storage/app/thumbs/(.*)
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^ /vendor/reeywhaar/mucha/storage/app/thumbs/%1 [QSA,END]
-
 RewriteCond %{REQUEST_URI} ^/static/
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [QSA,END]
+
+RewriteCond %{REQUEST_URI} ^/thumbs/(.*)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ /storage/thumbs/%1 [QSA,END]
 
 # all app to mucha
 RewriteRule (.*) /index.php [QSA,END]

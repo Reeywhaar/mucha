@@ -34,16 +34,11 @@ class ThumbsController extends Controller
 
     $hashMatch = self::checkSignHash($url, $maxWidth, $maxHeight, $hash);
 
-    try {
-      passes($hashMatch || Auth::check(), ExtException::exposed("Not authorized", 403));
-      passes(!empty($url), new Error("url empty"));
-      passes(!preg_match("/\.\.\//", $url), new Error("Wrong url"));
-      passes(!!$maxHeight || !!$maxWidth, new Error("height or width query required"));
-      $thumb = Thumb::get($url, $maxWidth, $maxHeight);
-    } catch (\Throwable $e) {
-      Log::error($e->getMessage());
-      App::abort(404);
-    }
+    passes($hashMatch || Auth::check(), ExtException::exposed("Not authorized", 401));
+    passes(!empty($url), new Error("url empty"));
+    passes(!preg_match("/\.\.\//", $url), new Error("Wrong url"));
+    passes(!!$maxHeight || !!$maxWidth, new Error("height or width query required"));
+    $thumb = Thumb::get($url, $maxWidth, $maxHeight);
 
     return redirect($thumb['url']);
   }
