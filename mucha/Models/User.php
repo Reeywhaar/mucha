@@ -1,7 +1,10 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use Illuminate\Foundation\Auth\User as BaseUser;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Config;
 use Mucha\Models\ApiKey;
 use Mucha\Models\Post;
 use Ramsey\Uuid\Uuid;
@@ -28,7 +31,7 @@ class User extends BaseUser
   {
     $attributes['uid'] = (Uuid::uuid4())->toString();
     $user              = static::query()->create($attributes);
-    Apikey::create($user->uid, \Config::get("auth.api_key_name"));
+    Apikey::create($user->uid, Config::get("auth.api_key_name"));
     return $user;
   }
 
@@ -36,7 +39,7 @@ class User extends BaseUser
   {
     return $this->api_keys()->where([
       "user_uid"    => $this->uid,
-      "description" => \Config::get("auth.api_key_name"),
+      "description" => Config::get("auth.api_key_name"),
     ])->first();
   }
 

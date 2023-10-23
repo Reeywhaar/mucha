@@ -1,11 +1,13 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
 
-use Config;
+namespace Mucha\Http\Controllers\Api;
+
+use Illuminate\Support\Facades\Config;
 use Mucha\Exceptions\ExtException as Error;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\File;
-use Request;
+use Illuminate\Support\Facades\Request;
 
 class FileController extends ApiController
 {
@@ -34,10 +36,10 @@ class FileController extends ApiController
     return $name;
   }
 
-  public static function abs(string...$paths)
+  public static function abs(string ...$paths)
   {
     $fullpath = File::resolve(self::$rootDirectory, ...$paths);
-    if (!starts_with($fullpath, self::$rootDirectory)) {
+    if (!str_starts_with($fullpath, self::$rootDirectory)) {
       throw new Error("Path out of allowed root");
     }
 
@@ -169,7 +171,6 @@ class FileController extends ApiController
           return Re::BadRequest($e->getFull());
       };
     }
-
   }
 
   public static function _getDirectoryTree($dir)

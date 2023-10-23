@@ -1,7 +1,11 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ApiKey extends Model
 {
@@ -17,7 +21,7 @@ class ApiKey extends Model
 
   private static function generate($uid): string
   {
-    $key    = Hash::make(str_random(20));
+    $key    = Hash::make(Str::random(20));
     $exists = function ($key) use ($uid) {
       $pair = static::query()->where([
         ["user_uid", $uid],
@@ -26,7 +30,7 @@ class ApiKey extends Model
       return $pair;
     };
     while ($exists($key)) {
-      $key = Hash::make(str_random(20));
+      $key = Hash::make(Str::random(20));
     }
     return $key;
   }
@@ -40,7 +44,7 @@ class ApiKey extends Model
 
   public function getIsMainAttribute(): bool
   {
-    return $this->description === \Config::get("auth.api_key_name");
+    return $this->description === Config::get("auth.api_key_name");
   }
 
   public function setDescription($description): string
@@ -52,7 +56,7 @@ class ApiKey extends Model
       throw new \Exception("Description already exists");
     }
 
-    if ($this->description === \Config::get("auth.api_key_name")) {
+    if ($this->description === Config::get("auth.api_key_name")) {
       throw new \Exception("Cannot change reserved key");
     }
 

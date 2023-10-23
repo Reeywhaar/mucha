@@ -1,4 +1,6 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
+
+namespace Mucha\Http\Controllers\Api;
 
 use Mucha\Exceptions\ExtException;
 use Mucha\Lib\RestResponse as Re;
@@ -17,7 +19,7 @@ class TagsController extends CategoriesController
     try {
       $resp = static::_showMultiple($tags);
       return Re::Success($resp);
-    } catch (\Throwable $e) {
+    } catch (ExtException $e) {
       switch ($e->getMessage()) {
         case "Slug doesn't exists":
           return Re::NotFound("Tag \"{$e->getContext()}\" doesn't exists");

@@ -1,4 +1,6 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Mucha\Models\Post;
@@ -20,7 +22,7 @@ class PostIndex extends Model
     $index = [];
     array_push($index, $post->title);
     foreach ($post->custom() as $key => $value) {
-      array_push($index, "${key} = ${value}");
+      array_push($index, "{$key} = {$value}");
     };
     foreach ($post->body as $part) {
       if ($part['type'] === "img") {

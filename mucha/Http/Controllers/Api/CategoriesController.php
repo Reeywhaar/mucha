@@ -1,12 +1,14 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
+
+namespace Mucha\Http\Controllers\Api;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Request;
 use Mucha\Exceptions\ExtException as Error;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Category;
 use Mucha\Models\Post;
-use Request;
 
 class CategoriesController extends ApiController
 {

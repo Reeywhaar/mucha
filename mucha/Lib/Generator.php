@@ -1,11 +1,12 @@
 <?php
+
 namespace Mucha\Lib;
 
 class Generator implements \IteratorAggregate
 {
   private $iter;
 
-  public function __construct(iterable $iter)
+  public function __construct(\Traversable | array $iter)
   {
     if (is_array($iter)) {
       $this->iter = new \ArrayObject($iter);
@@ -14,7 +15,7 @@ class Generator implements \IteratorAggregate
     }
   }
 
-  public function getIterator()
+  public function getIterator(): \IteratorAggregate
   {
     return $this->iter;
   }

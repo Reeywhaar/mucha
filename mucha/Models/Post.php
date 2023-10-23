@@ -1,11 +1,14 @@
-<?php namespace Mucha\Models;
+<?php
 
-use DB;
+namespace Mucha\Models;
+
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as BasicCollection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Lib\Auth as LibAuth;
 use Mucha\Lib\Parts\Base;
 use Mucha\Lib\Parts\Embed;
 use Mucha\Lib\Parts\Img;
@@ -252,13 +255,13 @@ class Post extends Model
     foreach (['categories', 'title', 'slug', 'body', 'status'] as $field) {
       passes(!empty($arr[$field]), new Error('Wrong Data', $field . ' is empty'));
     };
-    $post = !empty($arr['id']) ? \Auth::user()->posts()->where('id', $arr['id'])->first() : new static();
+    $post = !empty($arr['id']) ? LibAuth::user()->posts()->where('id', $arr['id'])->first() : new static();
     if ($post === null) {
       throw new Error("Trying to edit post of another user");
     };
 
     if (empty($post->user)) {
-      $post->user()->associate(\Auth::user());
+      $post->user()->associate(Auth::user());
     };
     $post->title = $arr['title'];
 
@@ -267,7 +270,6 @@ class Post extends Model
       if (empty($post->id) || $slugPost->id !== $post->id) {
         throw new Error("Slug exists");
       }
-
     };
     $post->slug = $arr['slug'];
     $post->body = (new Collection($arr['body']))->map(function ($x) {
@@ -289,8 +291,8 @@ class Post extends Model
     $post->updated_at = gmdate("Y-m-d H:i:s");
     if ($original_status !== 'published' || empty($post->published_at)) {
       $post->published_at = !empty($arr['published_at'])
-      ? gmdate("Y-m-d H:i:s", strtotime($arr['published_at']))
-      : gmdate("Y-m-d H:i:s");
+        ? gmdate("Y-m-d H:i:s", strtotime($arr['published_at']))
+        : gmdate("Y-m-d H:i:s");
     }
 
     $post->setRelations([

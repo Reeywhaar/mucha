@@ -1,7 +1,10 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
 
-use Illuminate\Support\Facades\Auth;
+namespace Mucha\Http\Controllers\Api;
+
+use Mucha\Lib\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Request;
 use Mucha\Events\UserLoginFail;
 use Mucha\Events\UserLoginSuccess;
 use Mucha\Exceptions\ExtException as Error;
@@ -11,7 +14,6 @@ use Mucha\Models\Category;
 use Mucha\Models\Post;
 use Mucha\Models\Tag;
 use Mucha\Models\User;
-use Request;
 
 class UsersController extends ApiController
 {
@@ -313,7 +315,7 @@ class UsersController extends ApiController
       $link,
     ]);
 
-    $headers = "From: no-reply@${host}\n";
+    $headers = "From: no-reply@{$host}\n";
 
     mail($data['email'], 'Password reset confirmation', $message, $headers);
 
@@ -374,7 +376,7 @@ class UsersController extends ApiController
   private static function __getAuthKey()
   {
     $token = explode(":", base64_decode(explode(" ", Request::header("Authorization"))[1]));
-    return \Auth::user()->api_keys()->where([
+    return Auth::user()->api_keys()->where([
       "user_uid" => $token[0],
       "key"      => $token[1],
     ])->first();
@@ -397,7 +399,7 @@ class UsersController extends ApiController
   {
     $authKey = self::__getAuthKey();
     if ($authKey->isMain) {
-      return \Auth::user()->api_keys()->get();
+      return Auth::user()->api_keys()->get();
     }
     return collect([$authKey]);
   }
@@ -432,7 +434,7 @@ class UsersController extends ApiController
 
       throw new \Exception("Api key not found");
     };
-    $key = \Auth::user()->api_keys()->where("id", $id)->first();
+    $key = Auth::user()->api_keys()->where("id", $id)->first();
     if ($key == null) {
       throw new \Exception("Api key not found");
     }
@@ -478,7 +480,7 @@ class UsersController extends ApiController
       throw new Error("Not Authorized");
     }
 
-    $user = \Auth::user();
+    $user = Auth::user();
     $user->createApiKey($description);
     return $user->api_keys()->where("description", $description)->first()->id;
   }
@@ -519,7 +521,7 @@ class UsersController extends ApiController
     if (!($authKey->isMain || $id === $authKey->id)) {
       throw new Error("Not Authorized");
     }
-    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
+    $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
     $key->setDescription($description);
   }
 
@@ -551,7 +553,7 @@ class UsersController extends ApiController
     if (!($authKey->isMain || $id === $authKey->id)) {
       throw new Error("Not Authorized");
     }
-    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
+    $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
     $key->regenerate();
     return $key;
   }
@@ -582,7 +584,7 @@ class UsersController extends ApiController
     if (!($authKey->isMain || $id === $authKey->id)) {
       throw new Error("Not Authorized");
     }
-    $key = $authKey->id === $id ? $authKey : \Auth::user()->api_keys()->where("id", $id)->first();
+    $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
 
     if ($key === null) {
       throw new Error("Key doesn't exists");

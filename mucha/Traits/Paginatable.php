@@ -1,15 +1,17 @@
-<?php namespace Mucha\Traits;
+<?php
+
+namespace Mucha\Traits;
 
 use Exception;
+use Illuminate\Support\Facades\Config;
 
 trait Paginatable
 {
   public static function paginate($page = 1, $limit = 10, $total = 10, $link = '/')
   {
     foreach (['page', 'limit', 'total'] as $field) {
-      if (!is_int(${
-        $field
-      }
+      if (!is_int(
+        ${$field}
       )) {
         throw new Exception('$' . $field . ' must be int');
       }
@@ -17,7 +19,7 @@ trait Paginatable
 
     $out            = [];
     $out['current'] = $page;
-    $out['total']   = intval(ceil($total / \Config::get("app.posts_per_page")));
+    $out['total']   = intval(ceil($total / Config::get("app.posts_per_page")));
     $empty          = array_fill(0, $out['total'], null);
     $out['list']    = array_map(function ($v, $i) use ($page, $link) {
       $page = $page;

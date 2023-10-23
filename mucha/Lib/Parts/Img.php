@@ -2,6 +2,8 @@
 
 namespace Mucha\Lib\Parts;
 
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 use Mucha\Lib\Parts\Base;
 use Mucha\Lib\Set;
 use Mucha\Models\File;
@@ -45,7 +47,7 @@ class Img extends Base
   {
     $url = $this->getURL();
 
-    if (!starts_with($url, url(\Config::get("app.static_path_url")))) {
+    if (!str_starts_with($url, url(Config::get("app.static_path_url")))) {
       return $url;
     }
     try {
@@ -59,21 +61,21 @@ class Img extends Base
   {
     $src = $this->src;
     if (substr($src, 0, 1) === '/') {
-      $src = File::resolve(base_path("../"), \Config::get("app.static_path"), $src);
+      $src = File::resolve(base_path("../"), Config::get("app.static_path"), $src);
     };
     try {
       list($width, $height, $type) = @getimagesize($src);
       $this->width                 = $width;
       $this->height                = $height;
     } catch (Throwable $e) {
-      \Log::error($e->getMessage());
+      Log::error($e->getMessage());
     }
   }
 
   public function getURL(): string
   {
     if (substr($this->src, 0, 1) === "/") {
-      return url(\Config::get("app.static_path_url")) . $this->src;
+      return url(Config::get("app.static_path_url")) . $this->src;
     }
     return $this->src;
   }

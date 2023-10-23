@@ -1,6 +1,9 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use Error;
+use Illuminate\Support\Facades\Config;
 use Mucha\Lib\Generator;
 
 class File implements \JsonSerializable
@@ -14,7 +17,7 @@ class File implements \JsonSerializable
   private $modified;
   private $size;
 
-  public function __construct(string...$paths)
+  public function __construct(string ...$paths)
   {
     $this->setPath(...$paths);
   }
@@ -54,7 +57,7 @@ class File implements \JsonSerializable
     return $this->path;
   }
 
-  public function setPath(string...$paths)
+  public function setPath(string ...$paths)
   {
     $this->path = self::resolve(...$paths);
     $this->stat();
@@ -91,7 +94,7 @@ class File implements \JsonSerializable
     return $this->dir;
   }
 
-  public function setDir(string...$dir)
+  public function setDir(string ...$dir)
   {
     $this->setPath(...array_merge($dir, [$this->name]));
   }
@@ -141,7 +144,7 @@ class File implements \JsonSerializable
     return $this->toArray();
   }
 
-  public static function ls(string $path): \traversable
+  public static function ls(string $path): Generator
   {
     $path = self::resolve($path);
     if (!is_dir($path)) {
@@ -157,7 +160,7 @@ class File implements \JsonSerializable
       });
   }
 
-  public static function tree(string $path): \traversable
+  public static function tree(string $path): Generator
   {
     $path = self::resolve($path);
     if (!is_dir($path)) {
@@ -228,7 +231,7 @@ class File implements \JsonSerializable
     return self::trimSlashes(implode("/", $paths));
   }
 
-  public static function abs(string...$paths)
+  public static function abs(string ...$paths)
   {
     return call_user_func(["self", "resolve"], "./", ...$paths);
   }
@@ -237,7 +240,7 @@ class File implements \JsonSerializable
   {
     $path    = self::resolve($path);
     $hash    = md5($path);
-    $tmpfile = self::resolve(\Config::get("app.tmp"), "laravel-{$hash}");
+    $tmpfile = self::resolve(Config::get("app.tmp"), "laravel-{$hash}");
     $handle  = fopen($tmpfile, 'a+');
 
     stream_copy_to_stream($stream, $handle);

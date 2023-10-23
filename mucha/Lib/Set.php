@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Lib;
 
 class Set implements \IteratorAggregate, \Countable, \JsonSerializable
@@ -27,7 +28,8 @@ class Set implements \IteratorAggregate, \Countable, \JsonSerializable
     $this->data[$key] = $value;
   }
 
-  function unset($key) {
+  function unset($key)
+  {
     unset($this->data[$key]);
   }
 
@@ -48,12 +50,12 @@ class Set implements \IteratorAggregate, \Countable, \JsonSerializable
     return $this->toArray();
   }
 
-  public function getIterator()
+  public function getIterator(): \ArrayIterator
   {
     return new \ArrayIterator($this->toArray());
   }
 
-  public function count()
+  public function count(): int
   {
     return count($this->data);
   }

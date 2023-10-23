@@ -1,7 +1,10 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use claviska\SimpleImage;
 use Error;
+use Illuminate\Support\Facades\Config;
 use Mucha\Http\Controllers\Api\FileController;
 use Mucha\Models\File;
 
@@ -11,7 +14,7 @@ class Thumb
 
   public static function init()
   {
-    self::$root = File::resolve(dirname(base_path()), \Config::get("app.thumbs_directory"));
+    self::$root = File::resolve(dirname(base_path()), Config::get("app.thumbs_directory"));
     if (!is_dir(self::$root)) {
       mkdir(self::$root);
     };
@@ -75,7 +78,7 @@ class Thumb
     $mtime    = filemtime($original);
     $size     = self::getSize($original);
     $newSize  = self::calculateSize($size, $maxWidth, $maxHeight);
-    $name     = \Config::get("app.key") . ":" . $url . ":" . $mtime . ":" . $newSize["width"] . "x" . $newSize["height"];
+    $name     = Config::get("app.key") . ":" . $url . ":" . $mtime . ":" . $newSize["width"] . "x" . $newSize["height"];
     $hash     = hash("sha256", $name);
     return $hash;
   }
@@ -99,7 +102,7 @@ class Thumb
     if (is_file($thumbLocation)) {
       $mime = mime_content_type($thumbLocation);
       return [
-        "url"  => url(\Config::get("app.thumbs_directory_url") . "/" . $hash),
+        "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
         "hash" => $hash,
         "path" => $thumbLocation,
         "mime" => $mime,
@@ -113,7 +116,7 @@ class Thumb
       return [
         "hash" => hash("sha256", $url),
         "path" => $original,
-        "url"  => url(\Config::get("app.static_path_url")) . $url,
+        "url"  => url(Config::get("app.static_path_url")) . $url,
         "mime" => $mime,
       ];
     }
@@ -123,7 +126,7 @@ class Thumb
     return [
       "hash" => $hash,
       "path" => $thumbLocation,
-      "url"  => url(\Config::get("app.thumbs_directory_url") . "/" . $hash),
+      "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
       "mime" => $image->getMimeType(),
     ];
   }

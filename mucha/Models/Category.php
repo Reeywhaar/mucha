@@ -1,6 +1,9 @@
-<?php namespace Mucha\Models;
+<?php
+
+namespace Mucha\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Mucha\Exceptions\ExtException as Error;
 use Mucha\Lib\Curry;
 use Mucha\Lib\Tools;
@@ -37,7 +40,7 @@ class Category extends Model
   public static function sortedByPopularity($direction = "desc")
   {
     return pipe(
-      \DB::table("post_" . static::$entity)->get()->reduce(function ($result, $item) {
+      DB::table("post_" . static::$entity)->get()->reduce(function ($result, $item) {
         $ekey = static::$entity . "_id";
         $key  = $item->$ekey;
         if (!array_key_exists($key, $result)) {

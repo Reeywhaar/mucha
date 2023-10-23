@@ -1,9 +1,14 @@
 <?php
+
 namespace Mucha\Lib;
 
 class Bench
 {
+  private $start;
+  private $msg;
+
   public function __construct($msg = "")
+
   {
     $this->start = microtime(true);
     $this->msg   = $msg;

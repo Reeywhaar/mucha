@@ -2,7 +2,7 @@
 
 namespace Mucha\Http\Controllers\Api;
 
-use Config;
+use Illuminate\Support\Facades\Config;
 use Mucha\Http\Controllers\Controller;
 use Mucha\Lib\RestResponse as Re;
 
