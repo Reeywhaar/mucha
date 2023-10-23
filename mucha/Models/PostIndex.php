@@ -28,7 +28,7 @@ class PostIndex extends Model
       if ($part['type'] === "img") {
         $partIndex = [];
         array_push($partIndex, $part['title']);
-        if (array_key_exists("alt", $part)) {
+        if (property_exists($part, "alt")) {
           array_push($partIndex, $part['alt']);
         };
         array_push($index, implode(" ", $partIndex));
