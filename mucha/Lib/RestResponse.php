@@ -1,52 +1,48 @@
 <?php
+
 namespace Mucha\Lib;
 
-use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Response;
 
-class RestResponse extends Response
+class RestResponse
 {
-  public function __construct($output, int $httpcode = 200)
+  public static function Success($message)
   {
-    parent::__construct($output, $httpcode);
+    return Response::json($message, 200);
   }
 
-  public static function Success($message): RestResponse
+  public static function Created($message)
   {
-    return new self($message, 200);
+    return Response::json($message, 201);
   }
 
-  public static function Created($message): RestResponse
+  public static function Fullfilled()
   {
-    return new self($message, 201);
+    return Response::json(null, 204);
   }
 
-  public static function Fullfilled(): RestResponse
+  public static function BadRequest($message = "Bad Request")
   {
-    return new self(null, 204);
+    return Response::json($message, 400);
   }
 
-  public static function BadRequest($message = "Bad Request"): RestResponse
+  public static function Unauthorized($message = "Unauthorized")
   {
-    return new self($message, 400);
+    return Response::json($message, 401);
   }
 
-  public static function Unauthorized($message = "Unauthorized"): RestResponse
+  public static function Forbidden($message = "Forbidden")
   {
-    return new self($message, 401);
+    return Response::json($message, 403);
   }
 
-  public static function Forbidden($message = "Forbidden"): RestResponse
+  public static function NotFound($message = null)
   {
-    return new self($message, 403);
+    return Response::json($message, 404);
   }
 
-  public static function NotFound($message = null): RestResponse
+  public static function Conflict($message = "Conflict")
   {
-    return new self($message, 404);
-  }
-
-  public static function Conflict($message = "Conflict"): RestResponse
-  {
-    return new self($message, 409);
+    return Response::json($message, 409);
   }
 }

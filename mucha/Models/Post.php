@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as BasicCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
 use Mucha\Lib\Auth as LibAuth;
 use Mucha\Lib\Parts\Base;
 use Mucha\Lib\Parts\Embed;
@@ -142,7 +142,7 @@ class Post extends Model
   public function scopeByUser($query)
   {
     if (self::isGuest()) {
-      throw new Error("Unauthorized");
+      throw ExtException::exposed("Unauthorized");
     } else {
       $query->whereUserId(Auth::user()->id);
     };
@@ -177,7 +177,7 @@ class Post extends Model
 
     if (array_key_exists('order', $query) && gettype($query['order']) === 'string') {
       if (!preg_match("/^(id|title|slug|created_at|published_at)(\.(asc|desc))?$/", $query['order'])) {
-        throw new Error("Wrong order");
+        throw ExtException::exposed("Wrong order");
       };
       $order = explode('.', $query['order']);
       switch (count($order)) {
@@ -253,11 +253,11 @@ class Post extends Model
   public static function fromArray(array $arr): self
   {
     foreach (['categories', 'title', 'slug', 'body', 'status'] as $field) {
-      passes(!empty($arr[$field]), new Error('Wrong Data', $field . ' is empty'));
+      passes(!empty($arr[$field]), ExtException::exposed($field . ' is empty'));
     };
     $post = !empty($arr['id']) ? LibAuth::user()->posts()->where('id', $arr['id'])->first() : new static();
     if ($post === null) {
-      throw new Error("Trying to edit post of another user");
+      throw ExtException::exposed("Trying to edit post of another user", 409);
     };
 
     if (empty($post->user)) {
@@ -268,7 +268,7 @@ class Post extends Model
     $slugPost = Post::whereSlug($arr['slug'])->select('id')->first();
     if ($slugPost !== null) {
       if (empty($post->id) || $slugPost->id !== $post->id) {
-        throw new Error("Slug exists");
+        throw ExtException::exposed("Slug exists", 400);
       }
     };
     $post->slug = $arr['slug'];
@@ -276,7 +276,7 @@ class Post extends Model
       return static::matchBodyPart($x);
     });
     if (!($arr["status"] === 'published' || $arr["status"] === "draft")) {
-      throw new Error('Invalid status', "Status must be either published or draft, " . $arr['status'] . " given");
+      throw ExtException::exposed("Status must be either published or draft, {$arr['status']} given");
     };
     $original_status = $post->status;
     $post->status    = $arr["status"];

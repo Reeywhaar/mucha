@@ -5,6 +5,7 @@ namespace Mucha\Http\Controllers\Api;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Request;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Category;
@@ -77,27 +78,25 @@ class CategoriesController extends ApiController
 
   public static function update($slug)
   {
-    $req = Request::all();
     try {
+      $req = Request::all();
       $resp = static::_update($slug, $req);
+      return Re::Success($resp);
     } catch (Error $e) {
       switch ($e->getMessage()) {
-        case static::$itemName . " not exists":
-          return Re::BadRequest(static::$itemName . " not exists");
         case 'Name not valid':
-          return Re::BadRequest('category name must contain no symbols except : or -');
+          throw ExtException::exposed('Category name must contain no symbols except : or -', 400, $e);
         default:
-          return Re::BadRequest($e->getFull());
+          throw $e;
       }
     }
-    return Re::Success($resp);
   }
 
   public static function _update(string $slug, array $data): Category
   {
     $category = call_user_func([static::$model, "where"], "slug", $slug)->first();
     if ($category === null) {
-      throw new Error(static::$itemName . " not exists");
+      throw ExtException::exposed(static::$itemName . " not exists", 400);
     };
     foreach (["name", "title", "description"] as $key) {
       if (array_key_exists($key, $data)) {
@@ -108,27 +107,13 @@ class CategoriesController extends ApiController
     return $category;
   }
 
-  public static function destroy(string $slug): Re
-  {
-    try {
-      static::_destroy($slug);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case static::$itemName . " not exists":
-          return Re::BadRequest(static::$itemName . " not exists");
-        default:
-          return Re::BadRequest($e->getFull());
-      }
-    }
-    return Re::fullfilled();
-  }
-
-  public static function _destroy($slug)
+  public static function destroy(string $slug)
   {
     $cat = call_user_func([static::$model, "where"], "slug", $slug)->first();
     if ($cat === null) {
-      throw new Error(static::$itemName . " not exists");
+      throw ExtException::exposed(static::$itemName . " not exists");
     };
     $cat->delete();
+    return Re::fullfilled();
   }
 }

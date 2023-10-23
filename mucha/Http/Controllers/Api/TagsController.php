@@ -16,17 +16,8 @@ class TagsController extends CategoriesController
   public static function showMultiple($tags)
   {
     $tags = explode("&", $tags);
-    try {
-      $resp = static::_showMultiple($tags);
-      return Re::Success($resp);
-    } catch (ExtException $e) {
-      switch ($e->getMessage()) {
-        case "Slug doesn't exists":
-          return Re::NotFound("Tag \"{$e->getContext()}\" doesn't exists");
-        default:
-          throw $e;
-      }
-    }
+    $resp = static::_showMultiple($tags);
+    return Re::Success($resp);
   }
 
   public static function _showMultiple(array $tags)
@@ -34,7 +25,7 @@ class TagsController extends CategoriesController
     $meta = collect($tags)->map(function ($tagName) {
       $tag = Tag::where("slug", $tagName)->first();
       if ($tag === null) {
-        throw new ExtException("Slug doesn't exists", $tagName);
+        throw ExtException::exposed("Slug {$tagName} doesn't exists", 400);
       }
       return $tag;
     });

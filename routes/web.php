@@ -1,5 +1,8 @@
 <?php
 //backend
+
+use Illuminate\Support\Facades\Route;
+
 Route::get('/users/login', 'Backend\UsersController@login')->middleware(["force-ssl"]);
 Route::get('/users/logout', 'Backend\UsersController@logout')->middleware(["web", "auth", "force-ssl"]);
 Route::get('/users/reset_password', 'Backend\UsersController@reset_password')->middleware(["force-ssl"]);

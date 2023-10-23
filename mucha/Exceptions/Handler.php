@@ -55,9 +55,9 @@ class Handler extends ExceptionHandler
   {
     if ($request->wantsJson()) {
       if (Config::get("app.env") === "local") {
-        return Response::json(['error' => true, "message" => $e->getMessage(), "trace" => $e->getTrace()], 500);
+        return Response::json(['error' => true, "message" => $e->getMessage(), "code" => $e->getCode() ?? 500, "trace" => $e->getTrace()]);
       } else {
-        return Response::json(['error' => true, "message" => "Something bad happened"], 500);
+        return Response::json(['error' => true, "message" => "Something bad happened", "code" => $e->getCode() ?? 500], 500);
       }
     }
 
@@ -69,12 +69,12 @@ class Handler extends ExceptionHandler
       $response = "Method not allowed";
       $code     = 405;
     } else if ($e instanceof ExtException) {
-      $response = Config::get('app.env') === 'local' ? $e->getFull() : 'Something went wrong';
-      $code     = 401;
+      $response = Config::get('app.env') === 'local' || $e->exposed ? $e->getMessage() : 'Something went wrong';
+      $code     = $e->getCode();
     } else {
       $r        = parent::render($request, $e);
       $response = $r->getContent();
-      $code     = $r->getStatusCode();
+      $code     = 500;
     }
 
     return Response::make($response, $code);

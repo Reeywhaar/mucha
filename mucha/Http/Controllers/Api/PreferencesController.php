@@ -4,6 +4,7 @@ namespace Mucha\Http\Controllers\Api;
 
 use Illuminate\Support\Facades\Request;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Preferences;
@@ -28,17 +29,8 @@ class PreferencesController extends ApiController
 
   public static function put()
   {
-    try {
-      $data = Request::all();
-      self::_put($data);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Type Error':
-          return Re::BadRequest($e->getFull());
-        default:
-          return Re::BadRequest($e->getFull());
-      }
-    }
+    $data = Request::all();
+    self::_put($data);
 
     return Re::Fullfilled();
   }
@@ -46,7 +38,7 @@ class PreferencesController extends ApiController
   public static function _put($data)
   {
     foreach (['key', 'value'] as $prop) {
-      passes(array_key_exists($prop, $data), new Error("Type Error", "$prop required"));
+      passes(array_key_exists($prop, $data), ExtException::exposed("$prop required", 400));
     }
 
     $key = explode('.', $data['key']);

@@ -1,25 +1,28 @@
-<?php namespace Mucha\Exceptions;
+<?php
 
-class ExtException extends \Exception
+namespace Mucha\Exceptions;
+
+use Exception;
+
+class ExtException extends Exception
 {
-  private $context = [];
-  public function __construct($message, $context = '', $code = 0, Exception $previous = null)
+  public $exposed = false;
+
+  public function __construct($message, $code = 500, Exception $previous = null)
   {
     parent::__construct($message, $code, $previous);
-    $this->context = $context;
   }
 
-  public function getContext()
+  public function setExposed($exposed)
   {
-    return $this->context;
+    $this->exposed = $exposed;
+    return $this;
   }
 
-  public function getFull()
+  public static function exposed($message, $code = 500, Exception $previous = null)
   {
-    $out = $this->getMessage();
-    if (!empty($this->getContext())) {
-      $out .= " " . $this->getContext();
-    }
-    return $out;
+    $err = new ExtException($message, $code, $previous);
+    $err->exposed = true;
+    return $err;
   }
 }

@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+
 function dblog($obj)
 {
   if (Config::get('app.env') === "local") {
@@ -12,7 +15,7 @@ function dblog($obj)
       $obj = ob_get_clean();
     }
     $log .= "\n" . $obj;
-    \Log::debug($log);
+    Log::debug($log);
   }
 }
 

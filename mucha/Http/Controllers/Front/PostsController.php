@@ -1,6 +1,11 @@
-<?php namespace Mucha\Http\Controllers\Front;
+<?php
+
+namespace Mucha\Http\Controllers\Front;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\App;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Controller;
 use Throwable;
 use \Mucha\Http\Controllers\Api\CategoriesController as Categories;
@@ -25,13 +30,13 @@ class PostsController extends Controller
   {
     try {
       $posts = Posts::_get([
-        'limit' => \Config::get("app.posts_per_page"),
-        'skip'  => (intval($page) - 1) * \Config::get("app.posts_per_page"),
+        'limit' => Config::get("app.posts_per_page"),
+        'skip'  => (intval($page) - 1) * Config::get("app.posts_per_page"),
       ]);
     } catch (Throwable $e) {
       switch ($e->getMessage()) {
         case 'Not found':
-          \App::abort(404, 'Not Found');
+          App::abort(404, 'Not Found');
           break;
         default:
           throw $e;
@@ -39,9 +44,9 @@ class PostsController extends Controller
       }
     }
     if (count($posts) < 1) {
-      \App::abort(404, 'Not Found');
+      App::abort(404, 'Not Found');
     }
-    $pagination       = self::paginate(intval($page), \Config::get("app.posts_per_page"), Posts::_get(['total' => true])['total'], url('/') . '/all/page/%d');
+    $pagination       = self::paginate(intval($page), Config::get("app.posts_per_page"), Posts::_get(['total' => true])['total'], url('/') . '/all/page/%d');
     $data             = ['posts' => $posts];
     $data['category'] = 'all';
     if ($pagination['total'] > 1) {
@@ -53,16 +58,16 @@ class PostsController extends Controller
   public static function category($category, $page = 1)
   {
     if (empty($category)) {
-      \App::abort(404, 'Category not Found');
+      App::abort(404, 'Category not Found');
     };
     try {
       $request = Categories::_show($category, [
-        'limit' => \Config::get("app.posts_per_page"),
-        'skip'  => (intval($page) - 1) * \Config::get("app.posts_per_page"),
+        'limit' => Config::get("app.posts_per_page"),
+        'skip'  => (intval($page) - 1) * Config::get("app.posts_per_page"),
       ]);
     } catch (Throwable $e) {
       if ($e->getMessage() === "Invalid slug") {
-        \App::abort(404, 'Not Found');
+        App::abort(404, 'Not Found');
       };
       throw $e;
     }
@@ -71,7 +76,7 @@ class PostsController extends Controller
     }
 
     if (count($request["posts"]) < 1) {
-      \App::abort(404, 'Not Found');
+      App::abort(404, 'Not Found');
     }
 
     $data = [
@@ -83,7 +88,7 @@ class PostsController extends Controller
       "pagination"  => pipe(
         self::paginate(
           intval($page),
-          \Config::get("app.posts_per_page"),
+          Config::get("app.posts_per_page"),
           Categories::_show($category, ['total' => true])["posts"]['total'],
           $request["meta"]->link . '/page/%d'
         ),
@@ -98,15 +103,15 @@ class PostsController extends Controller
   public static function tags($slug, $page = 1)
   {
     if (empty($slug)) {
-      \App::abort(404, 'Tag not Found');
+      App::abort(404, 'Tag not Found');
     }
 
     $request = Tags::_show($slug, [
-      'limit' => \Config::get("app.posts_per_page"),
-      'skip'  => (intval($page) - 1) * \Config::get("app.posts_per_page"),
+      'limit' => Config::get("app.posts_per_page"),
+      'skip'  => (intval($page) - 1) * Config::get("app.posts_per_page"),
     ]);
     if (count($request["posts"]) < 1) {
-      \App::abort(404, 'Tag not Found');
+      App::abort(404, 'Tag not found');
     }
 
     $data = [
@@ -116,7 +121,7 @@ class PostsController extends Controller
       "pagination"  => pipe(
         self::paginate(
           intval($page),
-          \Config::get("app.posts_per_page"),
+          Config::get("app.posts_per_page"),
           Tags::_show($slug, ['total' => true])["posts"]["total"],
           $request["meta"]->link . '/page/%d'
         ),
@@ -138,14 +143,17 @@ class PostsController extends Controller
   {
     try {
       $post = Posts::_showBySlug($slug);
-    } catch (\Mucha\Exceptions\ExtException $e) {
-      \App::abort(404, 'Post not Found');
+      $data = [
+        "post"  => $post,
+        "title" => $post->title,
+      ];
+      return view('front/show-post', $data);
+    } catch (ExtException $e) {
+      if ($e->getCode() === 404) {
+        App::abort(404, $e->getMessage());
+      }
+      throw $e;
     }
-    $data = [
-      "post"  => $post,
-      "title" => $post->title,
-    ];
-    return view('front/show-post', $data);
   }
 
   public static function search(Request $req)
@@ -153,7 +161,7 @@ class PostsController extends Controller
     $search = $req->get("q");
     try {
       $posts = Posts::_search($search);
-    } catch (Throwable $e) {
+    } catch (ExtException $e) {
       switch ($e->getMessage()) {
         case 'Length too short':
           return view('front/search/tooshort');

@@ -1,10 +1,15 @@
-<?php namespace Mucha\Http\Middleware;
+<?php
+
+namespace Mucha\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
+use Mucha\Lib\Auth;
 use Mucha\Lib\RestResponse as Re;
-use Mucha\Models\ApiKey;use Mucha\Models\User;
+use Mucha\Models\ApiKey;
+use Mucha\Models\User;
 
 class ApiAuthorize
 {
@@ -25,9 +30,9 @@ class ApiAuthorize
       }
 
       $user = User::where("uid", $data["uid"])->first();
-      \Auth::login($user);
+      Auth::login($user);
     } catch (Error $e) {
-      return Re::Unauthorized("Unauthorized", 401);
+      throw ExtException::exposed("Unauthorized", 401);
     }
 
     return $next($request);

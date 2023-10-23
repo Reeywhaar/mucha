@@ -12,6 +12,11 @@ class Auth
     return FacadesAuth::user();
   }
 
+  public static function login($user)
+  {
+    return FacadesAuth::login($user);
+  }
+
   public static function attempt($data)
   {
     return FacadesAuth::attempt($data);
@@ -20,5 +25,10 @@ class Auth
   public static function logout()
   {
     return FacadesAuth::logout();
+  }
+
+  public static function check()
+  {
+    return FacadesAuth::check();
   }
 }

@@ -21,17 +21,20 @@ class WrapErrorToJSON
   {
     $response = $next($request);
     if (!empty($response->exception)) {
+      $code = $response->exception->getCode() ?? 500;
       if (Config::get("app.env") !== "local") {
         return Response::json([
-          'error' => "Something bad happened",
-          'status' => $response->getStatusCode() ?? 500,
-        ], $response->getStatusCode() ?? 500);
+          "error" => true,
+          'message' => "Something bad happened",
+          'status' => $code,
+        ], $code);
       } else {
         return Response::json([
-          'error' => $response->exception->getMessage(),
+          "error" => true,
+          'message' => $response->exception->getMessage(),
+          'status' => $code,
           "trace" => $response->exception->getTrace(),
-          'status' => $response->getStatusCode() ?? 500,
-        ], $response->getStatusCode() ?? 500);
+        ], $code);
       }
     }
 

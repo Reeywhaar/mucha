@@ -5,6 +5,7 @@ namespace Mucha\Http\Controllers\Api;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Post;
@@ -50,24 +51,9 @@ class PostsController extends ApiController
    */
   public static function show($id)
   {
-    try {
-      $resp = self::_show($id);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Post not found':
-          return Re::NotFound();
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
-    return Re::Success($resp);
-  }
-
-  public static function _show($id)
-  {
-    $posts = Post::full()->where('id', '=', $id)->allowed()->get();
-    passes(!empty($posts), new Error('Post not found'));
-    return $posts;
+    $post = Post::full()->where('id', '=', $id)->allowed()->first();
+    passes(!empty($post), ExtException::exposed('Post not found', 404));
+    return Re::Success($post);
   }
 
   public static function _showBySlug($slug, $category = null)
@@ -79,30 +65,19 @@ class PostsController extends ApiController
       });
     };
     $post = $post->where('slug', '=', $slug)->allowed()->first();
-    passes(!empty($post), new Error('Post not found'));
+    passes(!empty($post), ExtException::exposed('Post not found', 404));
 
     return $post;
   }
 
   public static function search(Request $request)
   {
-    try {
-      $resp = self::_search($request->query->get("q"));
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Length too short':
-          return Re::BadRequest("Search length too short");
-        default:
-          return Re::BadRequest($e->getFull());
-      }
-    }
-
-    return Re::Success($resp);
+    return Re::Success(self::_search($request->query->get("q")));
   }
 
   public static function _search($str)
   {
-    passes(strlen($str) > 2, new Error("Length too short"));
+    passes(strlen($str) > 2, ExtException::exposed("Length too short", 400));
     $posts = Post::allowed()->whereHas('index', function ($index) use ($str) {
       $index->where('value', "like", "%{$str}%");
     })->orderBy('published_at', 'desc')->full()->get();
@@ -124,19 +99,7 @@ class PostsController extends ApiController
    */
   public static function store(Request $request)
   {
-    try {
-      $resp = self::_store($request->post);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case "Slug exists":
-          return Re::Conflict($e->getFull());
-        case "Trying to edit post of another user":
-          return Re::Conflict($e->getFull());
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
-    return Re::Created($resp);
+    return Re::Created(self::_store($request->post));
   }
 
   public static function _store($post)
@@ -164,22 +127,7 @@ class PostsController extends ApiController
   public static function update(Request $request, int $id)
   {
     $post = $request->post;
-    try {
-      self::_update($id, $post);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Forbidden':
-          return Re::Forbidden();
-        case 'Conflict':
-          return Re::Conflict($e->getFull());
-        case 'Body not valid':
-          return Re::BadRequest($e->getFull());
-        case 'Wrong Data':
-          return Re::BadRequest($e->getFull());
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
+    self::_update($id, $post);
     return Re::Fullfilled();
   }
 
@@ -188,7 +136,7 @@ class PostsController extends ApiController
     $post       = Post::find($id);
     $data['id'] = $post->id;
 
-    passes($post->user->id === Auth::user()->id, new Error('Forbidden'));
+    passes($post->user->id === Auth::user()->id, ExtException::exposed('Forbidden', 403));
 
     $updatedPost = Post::fromArray($data);
     $updatedPost->saveFull();
@@ -211,16 +159,7 @@ class PostsController extends ApiController
    */
   public static function destroy($id)
   {
-    try {
-      $resp = self::_destroy($id);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Forbidden':
-          return Re::Forbidden();
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
+    $resp = self::_destroy($id);
     return Re::Success(['deleted' => $resp]);
   }
 
@@ -228,7 +167,7 @@ class PostsController extends ApiController
   {
     $post = Post::find($id);
     $user = Auth::user();
-    passes($post->user->id === $user->id, new Error('Forbidden'));
+    passes($post->user->id === $user->id, ExtException::exposed('Forbidden', 403));
     $post->delete();
     return $id;
   }

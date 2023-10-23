@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Request;
 use Mucha\Events\UserLoginFail;
 use Mucha\Events\UserLoginSuccess;
 use Mucha\Exceptions\ExtException as Error;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\Category;
@@ -63,25 +64,14 @@ class UsersController extends ApiController
    */
   public static function login()
   {
-    try {
-      $resp = self::_login(Request::all());
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Type Error':
-          return Re::BadRequest($e->getFull());
-        case 'Wrong Password':
-          return Re::Unauthorized($e->getFull());
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
+    self::_login(Request::all());
     return Re::Fullfilled();
   }
 
   public static function _login($data = [])
   {
-    passes(array_key_exists('email', $data), new Error('Type Error', 'email required'));
-    passes(array_key_exists('password', $data), new Error('Type Error', 'password required'));
+    passes(array_key_exists('email', $data), ExtException::exposed('email required', 400));
+    passes(array_key_exists('password', $data), ExtException::exposed('password required', 400));
     $remember = $data['remember'] ?? false;
     sleep(1);
     $ip = !empty($_SERVER['HTTP_X_FORWARDED_FOR']) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : $_SERVER['REMOTE_ADDR'];
@@ -90,7 +80,7 @@ class UsersController extends ApiController
       'password' => $data['password'],
     ], $remember)) {
       event(new UserLoginFail($data['email'], $data['password'], $ip));
-      throw new Error('Wrong Password');
+      throw ExtException::exposed('Wrong Password', 400);
     }
     $user = Auth::user();
     $year = 60 * 24 * 30 * 12 * 4;
@@ -187,20 +177,7 @@ class UsersController extends ApiController
    */
   public static function update()
   {
-    try {
-      $resp = self::_update(Request::all());
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Forbidden':
-          return Re::Forbidden();
-        case 'Type Error':
-          return Re::BadRequest($e->getFull());
-        case "uid doesn't match":
-          return Re::BadRequest("uid doesn't match");
-        default:
-          return Re::BadRequest($e->getFull());
-      }
-    }
+    self::_update(Request::all());
     return Re::Fullfilled();
   }
 
@@ -247,23 +224,14 @@ class UsersController extends ApiController
    */
   public static function destroy($id)
   {
-    try {
-      $resp = self::_destroy($id);
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Forbidden':
-          return Re::Forbidden();
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
+    self::_destroy($id);
     return Re::Fullfilled();
   }
 
   public static function _destroy(int $id)
   {
     self::mustBeUser();
-    passes($id === Auth::user()->id, new Error('Forbidden'));
+    passes($id === Auth::user()->id, ExtException::exposed('Forbidden', 403));
 
     Auth::user()->delete();
     return null;
@@ -283,28 +251,17 @@ class UsersController extends ApiController
    */
   public static function reset_request()
   {
-    try {
-      $resp = self::_reset_request(Request::all());
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Email required':
-          return Re::BadRequest("Email required");
-        case 'User not found':
-          return Re::BadRequest("User not found");
-        default:
-          return Re::BadRequest($e->getFull());
-      };
-    };
+    self::_reset_request(Request::all());
     return Re::Fullfilled();
   }
 
   public static function _reset_request($data)
   {
-    passes(!empty($data), new Error('Type Error', 'email required'));
-    passes(!array_key_exists('email', $data), new Error('Type Error', 'email required'));
+    passes(!empty($data), ExtException::exposed('email required', 400));
+    passes(!array_key_exists('email', $data), ExtException::exposed('email required', 400));
 
     $user = User::where('email', $data['email'])->first();
-    passes(!empty($user), new Error('User not found'));
+    passes(!empty($user), ExtException::exposed('User not found', 404));
 
     $host = Request::server("HTTP_HOST");
     $hash = urlencode(self::__generateUserHash($user));
@@ -336,32 +293,19 @@ class UsersController extends ApiController
    */
   public static function password_restore()
   {
-    try {
-      $resp = self::_password_restore(Request::all());
-    } catch (Error $e) {
-      switch ($e->getMessage()) {
-        case 'Type Error':
-          return Re::BadRequest($e->getFull());
-        case 'User not found':
-          return Re::BadRequest("No user with such email");
-        case 'Hash invalid':
-          return Re::BadRequest($e->getFull());
-        default:
-          return Re::BadRequest($e->getFull());
-      }
-    }
+    self::_password_restore(Request::all());
     return Re::FullFilled();
   }
 
   public static function _password_restore($data)
   {
-    passes(!empty($data), new Error('Type Error', 'data empty'));
-    passes(array_key_exists('email', $data), new Error('Type Error', 'data.email required'));
+    passes(!empty($data), ExtException::exposed('data empty', 400));
+    passes(array_key_exists('email', $data), ExtException::exposed('data.email required', 400));
 
     $user = User::where('email', $data['email'])->first();
 
     passes(!empty($user), new Error("User not found"));
-    passes($data['hash'] === self::__generateUserHash($user), new Error('Hash invalid'));
+    passes($data['hash'] === self::__generateUserHash($user), ExtException::exposed('Hash invalid', 400));
 
     if (!array_key_exists('password', $data)) {
       $user->password = bcrypt($data['password']);
