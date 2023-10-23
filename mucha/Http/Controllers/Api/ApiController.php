@@ -1,4 +1,6 @@
-<?php namespace Mucha\Http\Controllers\Api;
+<?php
+
+namespace Mucha\Http\Controllers\Api;
 
 use Config;
 use Mucha\Http\Controllers\Controller;
@@ -9,7 +11,7 @@ class ApiController extends Controller
   protected static function __normalizePath(string $path): string
   {
     $path = preg_replace('/\/{2,}/gi', '/', $path);
-    return path;
+    return $path;
   }
 
   public static function notFound()
