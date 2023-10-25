@@ -6,3 +6,5 @@ tmp
 /node_modules
 /bootstrap/cache/
 /storage/
+.phpunit.cache
+.phpunit.result.cache
