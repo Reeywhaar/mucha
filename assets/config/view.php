@@ -1,4 +1,7 @@
 <?php
+
+use Mucha\Lib\Path;
+
 return [
 
   /*
@@ -12,7 +15,7 @@ return [
   |
    */
   'paths'    => [
-    realpath(getcwd() . '/app/views'),
+    env("APP_ENV") === "testing" ? Path::resolve("./assets/app/views") : Path::resolve("./app/views"),
     realpath(base_path('/resources/views')),
   ],
 

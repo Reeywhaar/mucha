@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Response;
 use Mucha\Exceptions\ExtException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 use function Laravel\Prompts\text;
 
@@ -36,7 +38,7 @@ class Handler extends ExceptionHandler
    * @param  \Exception  $e
    * @return void
    */
-  public function report(\Throwable $e)
+  public function report(Throwable $e)
   {
     if ($e instanceof ExtException && $e->exposed) {
       return;
@@ -54,13 +56,13 @@ class Handler extends ExceptionHandler
    * @param  \Illuminate\Http\Request  $request
    * @param  \Exception  $e
    */
-  public function render($request, \Throwable $e)
+  public function render($request, Throwable $e)
   {
     if ($request->wantsJson()) {
       if (Config::get("app.env") === "local") {
-        return Response::json(['error' => true, "message" => $e->getMessage(), "code" => $e->getCode() ?? 500, "trace" => $e->getTrace()]);
+        return Response::json(['error' => true, "message" => $e->getMessage(), "code" => $this->getCode($e), "trace" => $e->getTrace()]);
       } else {
-        return Response::json(['error' => true, "message" => "Something bad happened", "code" => $e->getCode() ?? 500], 500);
+        return Response::json(['error' => true, "message" => "Something bad happened", "code" => $this->getCode($e)], 500);
       }
     }
 
@@ -73,13 +75,24 @@ class Handler extends ExceptionHandler
       $code     = 405;
     } else if ($e instanceof ExtException) {
       $response = Config::get('app.env') === 'local' || $e->exposed ? $e->getMessage() : 'Something went wrong';
-      $code     = $e->getCode();
+      $code     = $this->getCode($e);
     } else {
       $r        = parent::render($request, $e);
       $response = $r->getContent();
-      $code     = 500;
+      $code     = $this->getCode($e);
     }
 
     return Response::make($response, $code);
+  }
+
+  private function getCode(Throwable $e)
+  {
+    if ($e instanceof HttpException) {
+      return $e->getStatusCode();
+    }
+    if ($e instanceof ExtException) {
+      return $e->getCode();
+    }
+    return $e->getCode() ?? 500;
   }
 }
