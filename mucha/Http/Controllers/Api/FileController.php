@@ -9,6 +9,7 @@ use Mucha\Lib\RestResponse as Re;
 use Mucha\Models\File;
 use Illuminate\Support\Facades\Request;
 use Mucha\Exceptions\ExtException;
+use Mucha\Lib\Path;
 
 class FileController extends ApiController
 {
@@ -17,7 +18,7 @@ class FileController extends ApiController
 
   public static function __init__()
   {
-    self::$rootDirectory = File::resolve(getcwd(), Config::get("app.static_path"));
+    self::$rootDirectory = Path::resolve(getcwd() . Config::get("app.static_path"));
   }
 
   private static function stripBase($path)

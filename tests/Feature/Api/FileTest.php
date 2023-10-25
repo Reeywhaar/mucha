@@ -14,7 +14,7 @@ class FileTest extends TestCase
   public function testAbs()
   {
     $f    = \Closure::fromCallable([FileController::class, 'abs']);
-    $base = dirname(base_path()) . Config::get("app.static_path");
+    $base = base_path() . Config::get("app.static_path");
     $this->assertEquals($base . '/builder.jpg', $f('builder.jpg'));
     $this->assertEquals($base . '/builder.jpg', $f('/builder.jpg'));
     $this->assertEquals($base . '/path/builder.jpg', $f('path', 'builder.jpg'));
