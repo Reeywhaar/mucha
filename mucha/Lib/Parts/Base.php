@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Lib\Parts;
 
 abstract class Base implements \ArrayAccess, \JsonSerializable
@@ -13,12 +14,12 @@ abstract class Base implements \ArrayAccess, \JsonSerializable
     return $this->{$offset};
   }
 
-  public function offsetSet($offset, $value)
+  public function offsetSet($offset, $value): void
   {
     return $this->{$offset} = $value;
   }
 
-  public function offsetUnset($offset)
+  public function offsetUnset($offset): void
   {
     throw new \Exception('Unset is not available');
   }

@@ -4,6 +4,10 @@ namespace Mucha\Events;
 
 class UserLoginFail
 {
+  public $email;
+  public $password;
+  public $ip;
+
   /**
    * Create a new event instance.
    *

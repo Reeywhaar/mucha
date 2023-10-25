@@ -1,9 +1,11 @@
-<?php namespace Mucha\Http\Controllers\Backend;
+<?php
 
+namespace Mucha\Http\Controllers\Backend;
+
+use Illuminate\Support\Facades\Request;
 use Mucha\Http\Controllers\Api\UsersController as User;
 use Mucha\Http\Controllers\Controller as BaseController;
 use Mucha\Models\Post;
-use Request;
 
 class DashboardController extends BaseController
 {

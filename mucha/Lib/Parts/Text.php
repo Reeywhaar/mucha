@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Lib\Parts;
 
 use Mucha\Lib\Parts\Base;
@@ -7,6 +8,8 @@ use Mucha\Lib\Set;
 class Text extends Base implements \JsonSerializable
 {
   public $type = 'text';
+  public $text;
+  public  $custom;
 
   public function __construct(string $text, ?array $custom = null)
   {

@@ -1,6 +1,8 @@
 <?php
+
 namespace Mucha\Tests\Feature\Api;
 
+use Mucha\Lib\Auth;
 use Mucha\Models\User;
 use Mucha\Tests\TestCase;
 use Mucha\Tests\Validator as v;
@@ -85,7 +87,7 @@ class UserTest extends TestCase
     $response = $this->callAjax('put', '/api/users', [
       "id"       => $user->id,
       "uid"      => $user->uid,
-      'name'     => \Auth::user()->name,
+      'name'     => Auth::user()->name,
       'email'    => 'stru@gui.com',
       'password' => 'sterzhen',
     ]);
@@ -131,7 +133,7 @@ class UserTest extends TestCase
   public function testGetApiKey()
   {
     $this->login();
-    $id       = \Auth::user()->api_keys->first()->id;
+    $id       = Auth::user()->api_keys->first()->id;
     $response = $this->callAjax("get", "/api/users/api_keys/" . $id);
     $response->assertStatus(200);
     $content = \json_decode($response->getContent());
@@ -150,7 +152,7 @@ class UserTest extends TestCase
   public function testUpdateApiKey()
   {
     $this->login();
-    $user = \Auth::user();
+    $user = Auth::user();
     $user->createApiKey("jest");
     $id       = $user->api_keys()->where("description", "jest")->first()->id;
     $response = $this->callAjax("put", "/api/users/api_keys/" . $id, [
@@ -162,10 +164,10 @@ class UserTest extends TestCase
   public function testRegenerateApiKey()
   {
     $this->login();
-    $originalKey = \Auth::user()->api_keys->first();
+    $originalKey = Auth::user()->api_keys->first();
     $id          = $originalKey->id;
     $response    = $this->callAjax("put", "/api/users/api_keys/" . $id . "/regenerate");
-    $key         = \Auth::user()->api_keys->first(function ($key) use ($id) {
+    $key         = Auth::user()->api_keys->first(function ($key) use ($id) {
       return $key->id === $id;
     });
     Assert::assertNotEquals($originalKey->key, $key->key);
@@ -175,7 +177,7 @@ class UserTest extends TestCase
   public function testRevokeApiKey()
   {
     $this->login();
-    $user = \Auth::user();
+    $user = Auth::user();
     $user->createApiKey("jest");
     $id       = $user->api_keys()->where("description", "jest")->first()->id;
     $response = $this->callAjax("delete", "/api/users/api_keys/" . $id);

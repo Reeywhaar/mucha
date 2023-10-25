@@ -3,6 +3,7 @@
 namespace Mucha\Listeners;
 
 use Mucha\Events\UserLoginFail as UserLoginFailEvent;
+use Illuminate\Support\Facades\Log;
 
 class UserLoginFail
 {
@@ -24,6 +25,6 @@ class UserLoginFail
    */
   public function handle(UserLoginFailEvent $event)
   {
-    \Log::alert("Breakthrough attempt: {$event->email}:{$event->password}@{$event->ip}");
+    Log::alert("Breakthrough attempt: {$event->email}:{$event->password}@{$event->ip}");
   }
 }

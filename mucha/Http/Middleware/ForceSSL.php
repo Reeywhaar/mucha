@@ -1,7 +1,10 @@
-<?php namespace Mucha\Http\Middleware;
+<?php
+
+namespace Mucha\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
 
 class ForceSSL
 {
@@ -14,7 +17,7 @@ class ForceSSL
    */
   public function handle(Request $request, Closure $next)
   {
-    if (\Config::get("app.forcessl") && !$request->secure()) {
+    if (Config::get("app.forcessl") && !$request->secure()) {
       $url = $request->fullUrl();
       $url = \preg_replace("/^http:/", "https:", $url, 1);
       return redirect($url);
@@ -22,5 +25,4 @@ class ForceSSL
 
     return $next($request);
   }
-
 }

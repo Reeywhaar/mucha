@@ -18,14 +18,14 @@ use Mucha\Models\User;
 
 class UsersController extends ApiController
 {
-  private static function __sortByCount(array $arr): array
+  private static function sortByCount(array $arr): array
   {
     $counts = array_count_values($arr);
     arsort($counts);
     return array_keys($counts);
   }
 
-  private static function __generateUserHash($user)
+  public static function generateUserHash($user)
   {
     $key = config('app.key');
     return hash('sha256', $user->name . $key . $user->email);
@@ -143,7 +143,7 @@ class UsersController extends ApiController
     $categories = Category::with(['posts'])->whereHas('posts', function ($post) {
       $post->byUser();
     })->pluck('name')->toArray();
-    return self::__sortByCount($categories);
+    return self::sortByCount($categories);
   }
 
   /**
@@ -166,7 +166,7 @@ class UsersController extends ApiController
     $tags = Tag::with(['posts'])->whereHas('posts', function ($post) {
       $post->byUser();
     })->pluck('name')->toArray();
-    return self::__sortByCount($tags);
+    return self::sortByCount($tags);
   }
 
   /**
@@ -264,7 +264,7 @@ class UsersController extends ApiController
     passes(!empty($user), ExtException::exposed('User not found', 404));
 
     $host = Request::server("HTTP_HOST");
-    $hash = urlencode(self::__generateUserHash($user));
+    $hash = urlencode(self::generateUserHash($user));
     $link = "http://{$host}/users/reset_password?email={$data['email']}&hash={$hash}";
 
     $message = implode("\r\n", [
@@ -305,7 +305,7 @@ class UsersController extends ApiController
     $user = User::where('email', $data['email'])->first();
 
     passes(!empty($user), new Error("User not found"));
-    passes($data['hash'] === self::__generateUserHash($user), ExtException::exposed('Hash invalid', 400));
+    passes($data['hash'] === self::generateUserHash($user), ExtException::exposed('Hash invalid', 400));
 
     if (!array_key_exists('password', $data)) {
       $user->password = bcrypt($data['password']);

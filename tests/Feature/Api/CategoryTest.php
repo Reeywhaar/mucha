@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests\Feature\Api;
 
 use Mucha\Models\Category;
@@ -64,7 +65,7 @@ class CategoryTest extends TestCase
     $category = call_user_func([static::$model, "first"]);
     $id       = $category->id;
     $slug     = $category->slug;
-    $call     = $this->callAjax("put", static::$url . "/${slug}", [
+    $call     = $this->callAjax("put", static::$url . "/{$slug}", [
       "name" => "Oldest Life",
     ]);
     $call->assertStatus(401);
@@ -80,7 +81,7 @@ class CategoryTest extends TestCase
       "name"  => "Oldest Life",
       "title" => "Ye Olde Life",
     ];
-    $call = $this->callAjax("put", static::$url . "/${slug}", $newData);
+    $call = $this->callAjax("put", static::$url . "/{$slug}", $newData);
     $call->assertStatus(200);
 
     $updatedCategory = call_user_func([static::$model, "find"], $id);
@@ -94,7 +95,7 @@ class CategoryTest extends TestCase
     $category = call_user_func([static::$model, "first"]);
     $id       = $category->id;
     $slug     = $category->slug;
-    $call     = $this->callAjax("delete", static::$url . "/${slug}");
+    $call     = $this->callAjax("delete", static::$url . "/{$slug}");
     $call->assertStatus(401);
   }
 
@@ -105,7 +106,7 @@ class CategoryTest extends TestCase
     $slug     = $category->slug;
 
     $this->login();
-    $call = $this->callAjax("delete", static::$url . "/${slug}");
+    $call = $this->callAjax("delete", static::$url . "/{$slug}");
     $call->assertStatus(204);
   }
 

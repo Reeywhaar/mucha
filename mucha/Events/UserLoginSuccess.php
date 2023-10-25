@@ -6,6 +6,9 @@ use Mucha\Models\User;
 
 class UserLoginSuccess
 {
+  public $user;
+  public $ip;
+
   /**
    * Create a new event instance.
    *

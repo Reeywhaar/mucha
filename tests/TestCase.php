@@ -1,8 +1,9 @@
 <?php
+
 namespace Mucha\Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Facades\Auth;
+use Mucha\Lib\Auth;
 use Mucha\Models\User;
 use Mucha\Tests\CreatesApplication;
 
@@ -20,7 +21,7 @@ class TestCase extends BaseTestCase
   protected $loginStatus = false;
   protected $apitoken    = null;
 
-  protected function callAjax($method = 'get', $url, $data = [])
+  protected function callAjax($method, $url, $data = [])
   {
     $headers = self::$ajaxHeaders;
     if ($this->apitoken) {
@@ -40,13 +41,13 @@ class TestCase extends BaseTestCase
     if (!$this->loginStatus) {
       $user = User::first();
       Auth::login($user);
-      if (!\Auth::check()) {
+      if (!Auth::check()) {
         throw new \Error("Can't Log in");
       }
       $this->loginStatus = true;
     };
     if (!$this->apitoken) {
-      $this->apitoken = \Auth::user()->api_keys()->where(["description" => $apiKey])->first()->token;
+      $this->apitoken = Auth::user()->api_keys()->where(["description" => $apiKey])->first()->token;
     };
     return true;
   }

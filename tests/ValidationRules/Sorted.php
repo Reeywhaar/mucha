@@ -1,10 +1,14 @@
 <?php
+
 namespace Mucha\Tests\ValidationRules;
 
 use Respect\Validation\Rules\AbstractRule;
 
 class Sorted extends AbstractRule
 {
+  private $fn;
+  private $asc;
+
   public function __construct(callable $fn = null, bool $asc = true)
   {
     $this->fn = $fn ?? function ($x) {
@@ -27,7 +31,6 @@ class Sorted extends AbstractRule
       ) {
         return false;
       }
-
     }
     return true;
   }

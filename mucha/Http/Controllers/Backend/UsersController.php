@@ -1,8 +1,10 @@
-<?php namespace Mucha\Http\Controllers\Backend;
+<?php
 
+namespace Mucha\Http\Controllers\Backend;
+
+use Illuminate\Support\Facades\Request;
 use Mucha\Http\Controllers\Api\UsersController as UserApi;
 use Mucha\Models\User;
-use Request;
 
 class UsersController extends \Mucha\Http\Controllers\Controller
 {
@@ -28,7 +30,7 @@ class UsersController extends \Mucha\Http\Controllers\Controller
     if (array_key_exists('email', $req) && array_key_exists('hash', $req)) {
       $user = User::where('email', $req['email'])->first();
       if (!empty($user)) {
-        if (UserApi::__generateUserHash($user) === $req['hash']) {
+        if (UserApi::generateUserHash($user) === $req['hash']) {
           return view('back/backend');
         }
       }

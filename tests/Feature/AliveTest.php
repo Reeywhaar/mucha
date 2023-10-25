@@ -1,7 +1,8 @@
 <?php
+
 namespace Mucha\Tests\Feature;
 
-use Auth;
+use Mucha\Lib\Auth;
 use Mucha\Models\Post;
 use Mucha\Tests\TestCase;
 
