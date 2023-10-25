@@ -5,6 +5,7 @@ namespace Mucha\Lib\Parts;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Mucha\Lib\Parts\Base;
+use Mucha\Lib\Path;
 use Mucha\Lib\Set;
 use Mucha\Models\File;
 use Mucha\Models\Thumb;
@@ -61,7 +62,7 @@ class Img extends Base
   {
     $src = $this->src;
     if (substr($src, 0, 1) === '/') {
-      $src = File::resolve(base_path("../"), Config::get("app.static_path"), $src);
+      $src = Path::resolve(Config::get("app.static_path"), ".$src");
     };
     try {
       list($width, $height, $type) = @getimagesize($src);

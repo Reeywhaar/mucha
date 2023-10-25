@@ -19,7 +19,7 @@ return [
   |--------------------------------------------------------------------------
    */
 
-  'static_path'          => "/static",
+  'static_path'          => "./static",
 
   'static_path_url'      => "/static",
 
@@ -33,7 +33,7 @@ return [
    * Directory to store thumbnails of images in dashboard
    * If decided to change, be sure also edit .htaccess accordingly
    */
-  'thumbs_directory'     => "/thumbs",
+  'thumbs_directory'     => "./storage/thumbs",
 
   'thumbs_directory_url' => "/thumbs",
 

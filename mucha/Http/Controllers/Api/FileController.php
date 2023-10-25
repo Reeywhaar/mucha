@@ -18,7 +18,7 @@ class FileController extends ApiController
 
   public static function __init__()
   {
-    self::$rootDirectory = Path::resolve(getcwd() . Config::get("app.static_path"));
+    self::$rootDirectory = Path::resolve(Config::get("app.static_path"));
   }
 
   private static function stripBase($path)

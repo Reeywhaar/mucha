@@ -6,6 +6,7 @@ use claviska\SimpleImage;
 use Illuminate\Support\Facades\Config;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\FileController;
+use Mucha\Lib\Path;
 use Mucha\Models\File;
 
 class Thumb
@@ -14,7 +15,7 @@ class Thumb
 
   public static function init()
   {
-    self::$root = File::resolve(storage_path(), Config::get("app.thumbs_directory"));
+    self::$root = Path::resolve(Config::get("app.thumbs_directory"));
     if (!is_dir(self::$root)) {
       mkdir(self::$root);
     };
