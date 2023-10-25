@@ -16,7 +16,7 @@ abstract class Base implements \ArrayAccess, \JsonSerializable
 
   public function offsetSet($offset, $value): void
   {
-    return $this->{$offset} = $value;
+    $this->{$offset} = $value;
   }
 
   public function offsetUnset($offset): void

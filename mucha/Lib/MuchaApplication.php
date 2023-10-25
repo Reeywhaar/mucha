@@ -2,23 +2,27 @@
 
 namespace Mucha\Lib;
 
+use Exception;
 use Illuminate\Foundation\Application;
 
 class MuchaApplication extends Application
 {
   public function configPath($path = '')
   {
-    return realpath(getcwd() . DIRECTORY_SEPARATOR . 'config' . ($path ? DIRECTORY_SEPARATOR . $path : $path));
+    if (env('APP_ENV') === "testing") {
+      return Path::resolve("./assets/config", $path);
+    }
+    return Path::resolve("./config", $path);
   }
 
   public function publicPath($path = '')
   {
-    return realpath(getcwd() . DIRECTORY_SEPARATOR . 'static' . ($path ? DIRECTORY_SEPARATOR . $path : $path));
+    return Path::resolve("./static", $path);
   }
 
   public function storagePath($path = '')
   {
-    return $this->joinPaths(getcwd() . DIRECTORY_SEPARATOR . 'storage', $path);
+    return Path::resolve("./storage", $path);
   }
 
   public function muchaPath()
@@ -33,11 +37,11 @@ class MuchaApplication extends Application
 
   public function getCachedServicesPath()
   {
-    return $this->joinPaths(getcwd(), 'storage/bootstrap_cache/services.php');
+    return Path::resolve("./storage/bootstrap_cache/services.php");
   }
 
   public function getCachedPackagesPath()
   {
-    return $this->joinPaths(getcwd(), 'storage/bootstrap_cache/packages.php');
+    return Path::resolve("./storage/bootstrap_cache/packages.php");
   }
 }

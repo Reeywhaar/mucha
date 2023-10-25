@@ -1,7 +1,10 @@
 <?php
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Mucha\Models\Post;
 use Mucha\Models\User;
 
@@ -9,9 +12,11 @@ class DatabaseSeeder extends Seeder
 {
   private static function randomString()
   {
-    $stringsExamples = ['get', 'watch', 'your', 'tiny', 'pillow', 'majesty', 'trouble', 'running',
+    $stringsExamples = [
+      'get', 'watch', 'your', 'tiny', 'pillow', 'majesty', 'trouble', 'running',
       'flying', 'dedication', 'of', 'the', 'to', 'me', 'you', 'go', 'greater', 'bigger', 'smaller', 'or', 'and', 'solved',
-      'cases', 'medication', 'obsession', 'watcher', 'streamer', 'locker'];
+      'cases', 'medication', 'obsession', 'watcher', 'streamer', 'locker'
+    ];
 
     $strArrKeys = array_rand($stringsExamples, rand(4, 9));
     $strArr     = array_map(function ($v) use ($stringsExamples) {
@@ -147,5 +152,4 @@ class DatabaseSeeder extends Seeder
       $post->saveFull();
     }
   }
-
 }

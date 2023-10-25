@@ -111,7 +111,7 @@ class CategoriesController extends ApiController
   {
     $cat = call_user_func([static::$model, "where"], "slug", $slug)->first();
     if ($cat === null) {
-      throw ExtException::exposed(static::$itemName . " not exists");
+      throw ExtException::exposed(static::$itemName . " not exists", 400);
     };
     $cat->delete();
     return Re::fullfilled();

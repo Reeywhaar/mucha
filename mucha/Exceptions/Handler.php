@@ -38,8 +38,11 @@ class Handler extends ExceptionHandler
    */
   public function report(\Throwable $e)
   {
+    if ($e instanceof ExtException && $e->exposed) {
+      return;
+    }
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {
-      Log::warning('cought Token Mismatch Exception', ['ip' => Request::ip()]);
+      Log::warning('Cought Token Mismatch Exception', ['ip' => Request::ip()]);
       return;
     }
     return parent::report($e);

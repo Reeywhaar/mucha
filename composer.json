@@ -15,7 +15,7 @@
   "require": {
     "php": ">=7.1.0",
     "claviska/simpleimage": "^3.2",
-    "doctrine/dbal": "^2.5",
+    "doctrine/dbal": "^3.0",
     "laravel/framework": "~10",
     "mschop/pathogen": "^0.7.1",
     "ramsey/uuid": "~4"
@@ -34,7 +34,8 @@
     ],
     "psr-4": {
       "Mucha\\": "mucha/",
-      "Mucha\\Tests\\": "tests/"
+      "Mucha\\Tests\\": "tests/",
+      "Database\\Seeders\\": "database/seeders/"
     }
   },
   "autoload-dev": {

@@ -2,8 +2,10 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Mucha\Models\User;
 
 class UserApiKeys extends Migration
@@ -26,7 +28,7 @@ class UserApiKeys extends Migration
 
     $users = User::select(["id", "uid"])->get();
     foreach ($users as $user) {
-      $apiKey = Hash::make(str_random(20));
+      $apiKey = Hash::make(Str::random(20));
       DB::table("users_api_keys")->insert([
         'user_uid'    => $user->uid,
         'key'         => $apiKey,
