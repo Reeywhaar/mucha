@@ -62,7 +62,7 @@ class Handler extends ExceptionHandler
       if (Config::get("app.env") === "local") {
         return Response::json(['error' => true, "message" => $e->getMessage(), "code" => $this->getCode($e), "trace" => $e->getTrace()]);
       } else {
-        return Response::json(['error' => true, "message" => "Something bad happened", "code" => $this->getCode($e)], 500);
+        return Response::json(['error' => true, "message" => $this->getMessage($e), "code" => $this->getCode($e)], 500);
       }
     }
 
@@ -83,6 +83,14 @@ class Handler extends ExceptionHandler
     }
 
     return Response::make($response, $code);
+  }
+
+  private function getMessage(Throwable $e)
+  {
+    if ($e instanceof ExtException && $e->exposed) {
+      return $e->getMessage();
+    }
+    return "Something bad happened";
   }
 
   private function getCode(Throwable $e)
