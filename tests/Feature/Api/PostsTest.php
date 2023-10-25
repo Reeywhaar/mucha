@@ -1,6 +1,8 @@
 <?php
+
 namespace Mucha\Tests\Feature\Api;
 
+use Mucha\Lib\Auth;
 use Mucha\Models\Post;
 use Mucha\Models\User;
 use Mucha\Tests\TestCase;
@@ -42,7 +44,7 @@ class PostsTest extends TestCase
     $call->assertStatus(403);
 
     //test approve of post removal
-    $post = \Auth::user()->posts()->first();
+    $post = Auth::user()->posts()->first();
     $call = $this->callAjax('delete', '/api/posts/' . $post->id);
     $call->assertStatus(200);
   }
@@ -187,7 +189,7 @@ class PostsTest extends TestCase
     $call->assertStatus(403);
 
     //test ok
-    $post        = Post::find(\Auth::user()->posts()->first()->id);
+    $post        = Post::find(Auth::user()->posts()->first()->id);
     $call        = $this->callAjax('put', '/api/posts/' . $post->id, ["post" => $postExample]);
     $postChanged = Post::find($post->id);
 

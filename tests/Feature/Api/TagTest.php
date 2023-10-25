@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests\Feature\Api;
 
 use Mucha\Models\Post;
@@ -56,6 +57,6 @@ class TagTest extends CategoryTest
     $call = $this->callAjax("GET", "/api/tags/cherry&blossom");
     $call->assertStatus(404);
     $content = \json_decode($call->getContent());
-    $this->assertObjectHasAttribute('error', $content);
+    $this->assertObjectHasProperty('error', $content);
   }
 }
