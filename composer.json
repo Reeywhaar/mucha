@@ -17,6 +17,7 @@
     "claviska/simpleimage": "^3.2",
     "doctrine/dbal": "^2.5",
     "laravel/framework": "~10",
+    "mschop/pathogen": "^0.7.1",
     "ramsey/uuid": "~4"
   },
   "require-dev": {
@@ -52,8 +53,7 @@
       "Illuminate\\Foundation\\ComposerScripts::postUpdate"
     ],
     "post-autoload-dump": [
-      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-      "php artisan package:discover"
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump"
     ],
     "test": [
       "phpunit tests"
