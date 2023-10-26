@@ -2,7 +2,6 @@
 
 namespace Mucha\Lib;
 
-use Exception;
 use Illuminate\Foundation\Application;
 
 class MuchaApplication extends Application

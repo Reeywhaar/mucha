@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Log;
 use Mucha\Lib\Parts\Base;
 use Mucha\Lib\Path;
 use Mucha\Lib\Set;
-use Mucha\Models\File;
 use Mucha\Models\Thumb;
 use Throwable;
 

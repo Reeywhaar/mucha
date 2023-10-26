@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Response;
+use Mucha\Exceptions\ExtException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 class WrapErrorToJSON
 {
@@ -19,9 +22,13 @@ class WrapErrorToJSON
    */
   public function handle(Request $request, Closure $next)
   {
-    $response = $next($request);
-    if (!empty($response->exception)) {
-      $code = $response->exception->getCode() ?? 500;
+    try {
+      $response = $next($request);
+      if (!empty($response->exception)) {
+        throw $response->exception;
+      }
+    } catch (\Throwable $e) {
+      $code = $this->getCode($e);
       if (Config::get("app.env") !== "local") {
         return Response::json([
           "error" => true,
@@ -31,13 +38,24 @@ class WrapErrorToJSON
       } else {
         return Response::json([
           "error" => true,
-          'message' => $response->exception->getMessage(),
+          'message' => $e->getMessage(),
           'status' => $code,
-          "trace" => $response->exception->getTrace(),
+          "trace" => $e->getTrace(),
         ], $code);
       }
     }
 
     return $response;
+  }
+
+  private function getCode(Throwable $e)
+  {
+    if ($e instanceof HttpException) {
+      return $e->getStatusCode();
+    }
+    if ($e instanceof ExtException) {
+      return $e->getCode();
+    }
+    return 500;
   }
 }

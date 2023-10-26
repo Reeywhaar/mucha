@@ -12,8 +12,6 @@ use Mucha\Exceptions\ExtException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
-use function Laravel\Prompts\text;
-
 class Handler extends ExceptionHandler
 {
 
@@ -35,10 +33,10 @@ class Handler extends ExceptionHandler
    *
    * This is a great spot to send exceptions to Sentry, Bugsnag, etc.
    *
-   * @param  \Exception  $e
+   * @param  Throwable $e
    * @return void
    */
-  public function report(Throwable $e)
+  public function report($e)
   {
     if ($e instanceof ExtException && $e->exposed) {
       return;
@@ -54,40 +52,38 @@ class Handler extends ExceptionHandler
    * Render an exception into an HTTP response.
    *
    * @param  \Illuminate\Http\Request  $request
-   * @param  \Exception  $e
+   * @param  Throwable  $e
    */
-  public function render($request, Throwable $e)
+  public function render($request, $e)
   {
     if ($request->wantsJson()) {
+      $arr = ['error' => true, "message" => $this->getMessage($e), "code" => $this->getCode($e)];
       if (Config::get("app.env") === "local") {
-        return Response::json(['error' => true, "message" => $e->getMessage(), "code" => $this->getCode($e), "trace" => $e->getTrace()]);
-      } else {
-        return Response::json(['error' => true, "message" => $this->getMessage($e), "code" => $this->getCode($e)], 500);
+        $arr['trace'] = $e->getTrace();
       }
+      return Response::json($arr, $arr["code"]);
     }
-
 
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {
       $response = "CSRF violation";
       $code     = 401;
+      return Response::make($response, $code);
     } else if ($e instanceof \Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException) {
       $response = "Method not allowed";
       $code     = 405;
+      return Response::make($response, $code);
     } else if ($e instanceof ExtException) {
-      $response = Config::get('app.env') === 'local' || $e->exposed ? $e->getMessage() : 'Something went wrong';
+      $response = $this->getMessage($e);
       $code     = $this->getCode($e);
-    } else {
-      $r        = parent::render($request, $e);
-      $response = $r->getContent();
-      $code     = $this->getCode($e);
+      return Response::make($response, $code);
     }
 
-    return Response::make($response, $code);
+    return parent::render($request, $e);
   }
 
   private function getMessage(Throwable $e)
   {
-    if ($e instanceof ExtException && $e->exposed) {
+    if (Config::get('app.env') === 'local' || ($e instanceof ExtException && $e->exposed)) {
       return $e->getMessage();
     }
     return "Something bad happened";
@@ -101,6 +97,6 @@ class Handler extends ExceptionHandler
     if ($e instanceof ExtException) {
       return $e->getCode();
     }
-    return $e->getCode() ?? 500;
+    return 500;
   }
 }

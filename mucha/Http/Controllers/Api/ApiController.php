@@ -3,6 +3,7 @@
 namespace Mucha\Http\Controllers\Api;
 
 use Illuminate\Support\Facades\Config;
+use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Controller;
 use Mucha\Lib\RestResponse as Re;
 
@@ -16,7 +17,7 @@ class ApiController extends Controller
 
   public static function notFound()
   {
-    return Re::NotFound("Route not found");
+    throw ExtException::exposed("Route not found", 404);
   }
 
   public static function config()
