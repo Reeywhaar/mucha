@@ -59,7 +59,7 @@ class Handler extends ExceptionHandler
     if ($request->wantsJson()) {
       $arr = ['error' => true, "message" => $this->getMessage($e), "code" => $this->getCode($e)];
       if (Config::get("app.env") === "local") {
-        $arr['trace'] = $e->getTrace();
+        $arr['trace'] = $e->getTraceAsString();
       }
       return Response::json($arr, $arr["code"]);
     }
