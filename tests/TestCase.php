@@ -20,6 +20,7 @@ class TestCase extends BaseTestCase
 
   protected $loginStatus = false;
   protected $apitoken    = null;
+  protected $user        = null;
 
   protected function callAjax($method, $url, $data = [])
   {
@@ -44,6 +45,7 @@ class TestCase extends BaseTestCase
       if (!Auth::check()) {
         throw new \Error("Can't Log in");
       }
+      $this->user = $user;
       $this->loginStatus = true;
     };
     if (!$this->apitoken) {
@@ -60,6 +62,7 @@ class TestCase extends BaseTestCase
     if ($this->loginStatus) {
       Auth::logout();
       $this->loginStatus = false;
+      $this->user = null;
     }
     return true;
   }

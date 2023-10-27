@@ -39,7 +39,7 @@ class PostsTest extends TestCase
     $this->login();
 
     //Test deny remove post of another user
-    $post = User::find(2)->posts()->first();
+    $post = User::where("id", "!=", $this->user->id)->first()->posts()->first();
     $call = $this->callAjax('delete', '/api/posts/' . $post->id);
     $call->assertStatus(403);
 
