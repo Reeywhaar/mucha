@@ -146,7 +146,7 @@ class Post extends Model
   public function scopeByUser($query)
   {
     if (self::isGuest()) {
-      throw ExtException::exposed("Unauthorized");
+      throw ExtException::exposed("Unauthorized", 401);
     } else {
       $query->whereUserId(Auth::user()->id);
     };
@@ -272,7 +272,7 @@ class Post extends Model
     $slugPost = Post::whereSlug($arr['slug'])->select('id')->first();
     if ($slugPost !== null) {
       if (empty($post->id) || $slugPost->id !== $post->id) {
-        throw ExtException::exposed("Slug exists", 400);
+        throw ExtException::exposed("Slug exists", 409);
       }
     };
     $post->slug = $arr['slug'];
