@@ -2,6 +2,7 @@
 
 namespace Mucha\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as BasicCollection;
@@ -68,19 +69,22 @@ class Post extends Model
     return $arr;
   }
 
-  public function setBodyAttribute(BasicCollection $value)
+  protected function body(): Attribute
   {
-    $this->attributes['body'] = json_encode($value);
+    $attr = Attribute::make(
+      get: function (string $value) {
+        $body = (new BasicCollection(json_decode($value, true)))->map(function ($x) {
+          $resp = static::matchBodyPart($x);
+          return $resp;
+        });
+        return $body;
+      },
+      set: fn ($value) => json_encode($value),
+    );
+    return $attr;
   }
 
-  public function getBodyAttribute($value): BasicCollection
-  {
-    return (new BasicCollection(\json_decode($value, true)))->map(function ($x) {
-      return static::matchBodyPart($x);
-    });
-  }
-
-  public function getLinkAttribute($value)
+  public function getLinkAttribute()
   {
     if (isset($this->attributes['link'])) {
       return $this->attributes['link'];
