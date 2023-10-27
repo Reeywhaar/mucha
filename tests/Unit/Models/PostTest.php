@@ -83,8 +83,9 @@ class PostTest extends TestCase
 
   public function testFromArrayAnotherUserFail()
   {
-    Auth::login(User::first());
-    $anotherUser = User::find(2);
+    $user = User::first();
+    Auth::login($user);
+    $anotherUser = User::where("id", "!=", $user->id)->first();
     $id          = $anotherUser->posts()->first()->id;
 
     $this->expectExceptionMessage("Trying to edit post of another user");
