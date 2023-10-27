@@ -2,13 +2,13 @@
 
 namespace Mucha\Exceptions;
 
-use Exception;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Response;
 use Mucha\Exceptions\ExtException;
+use Mucha\Lib\ExceptionJsonBuilder;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -57,11 +57,7 @@ class Handler extends ExceptionHandler
   public function render($request, $e)
   {
     if ($request->wantsJson()) {
-      $arr = ['error' => true, "message" => $this->getMessage($e), "code" => $this->getCode($e)];
-      if (Config::get("app.env") === "local") {
-        $arr['trace'] = $e->getTraceAsString();
-      }
-      return Response::json($arr, $arr["code"]);
+      return (new ExceptionJsonBuilder())->build($e);
     }
 
     if ($e instanceof \Illuminate\Session\TokenMismatchException) {

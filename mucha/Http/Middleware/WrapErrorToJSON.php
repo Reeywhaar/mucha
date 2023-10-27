@@ -4,11 +4,7 @@ namespace Mucha\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Response;
-use Mucha\Exceptions\ExtException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Throwable;
+use Mucha\Lib\ExceptionJsonBuilder;
 
 class WrapErrorToJSON
 {
@@ -29,36 +25,7 @@ class WrapErrorToJSON
       }
       return $response;
     } catch (\Throwable $e) {
-      $code = $this->getCode($e);
-
-      if (Config::get("app.env") === "local" || Config::get("app.env") === "testing") {
-        $data = [
-          "error" => true,
-          'message' => $e->getMessage(),
-          'code' => $code,
-        ];
-        if (Config::get("app.env") === "local") {
-          $data["trace"] = $e->getTraceAsString();
-        }
-        return Response::json($data, $code);
-      }
-
-      return Response::json([
-        "error" => true,
-        'message' => "Something bad happened",
-        'code' => $code,
-      ], $code);
+      return (new ExceptionJsonBuilder())->build($e);
     }
-  }
-
-  private function getCode(Throwable $e)
-  {
-    if ($e instanceof HttpException) {
-      return $e->getStatusCode();
-    }
-    if ($e instanceof ExtException) {
-      return $e->getCode();
-    }
-    return 500;
   }
 }
