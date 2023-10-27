@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Request;
 use Mucha\Events\UserLoginFail;
 use Mucha\Events\UserLoginSuccess;
-use Mucha\Exceptions\ExtException as Error;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\ApiController;
 use Mucha\Lib\RestResponse as Re;
@@ -179,16 +178,16 @@ class UsersController extends ApiController
   {
     self::mustBeUser();
     if (empty($data)) {
-      throw new Error('Type Error', 'data required');
+      throw ExtException::exposed('Data required', 400);
     };
     if (!array_key_exists('uid', $data)) {
-      throw new Error('Type Error', 'uid required');
+      throw ExtException::exposed('uid required', 400);
     };
 
     $user = Auth::user();
 
     if ($user->uid !== $data["uid"]) {
-      throw new Error("uid doesn't match");
+      throw ExtException::exposed("uid doesn't match", 400);
     }
 
     if (array_key_exists('name', $data)) {
@@ -298,7 +297,7 @@ class UsersController extends ApiController
 
     $user = User::where('email', $data['email'])->first();
 
-    passes(!empty($user), new Error("User not found"));
+    passes(!empty($user), ExtException::exposed("User not found", 400));
     passes($data['hash'] === self::generateUserHash($user), ExtException::exposed('Hash invalid', 400));
 
     if (!array_key_exists('password', $data)) {
@@ -415,7 +414,7 @@ class UsersController extends ApiController
   {
     $authKey = self::__getAuthKey();
     if (!$authKey->isMain) {
-      throw new Error("Not Authorized");
+      throw ExtException::exposed("Forbidden", 403);
     }
 
     $user = Auth::user();
@@ -457,7 +456,7 @@ class UsersController extends ApiController
   {
     $authKey = self::__getAuthKey();
     if (!($authKey->isMain || $id === $authKey->id)) {
-      throw new Error("Not Authorized");
+      throw ExtException::exposed("Forbidden", 403);
     }
     $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
     $key->setDescription($description);
@@ -489,7 +488,7 @@ class UsersController extends ApiController
   {
     $authKey = self::__getAuthKey();
     if (!($authKey->isMain || $id === $authKey->id)) {
-      throw new Error("Not Authorized");
+      throw ExtException::exposed("Forbidden", 403);
     }
     $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
     $key->regenerate();
@@ -520,16 +519,16 @@ class UsersController extends ApiController
   {
     $authKey = self::__getAuthKey();
     if (!($authKey->isMain || $id === $authKey->id)) {
-      throw new Error("Not Authorized");
+      throw ExtException::exposed("Forbidden", 403);
     }
     $key = $authKey->id === $id ? $authKey : Auth::user()->api_keys()->where("id", $id)->first();
 
     if ($key === null) {
-      throw new Error("Key doesn't exists");
+      throw ExtException::exposed("Key doesn't exists", 400);
     }
 
     if ($key->isMain) {
-      throw new Error("Key cannot be deleted");
+      throw ExtException::exposed("Key cannot be deleted", 406);
     }
 
     $key->delete();

@@ -186,7 +186,7 @@ class PostsTest extends TestCase
     $this->login();
 
     //test deny update of another user post
-    $idTest = User::find(2)->posts()->first()->id;
+    $idTest = User::where("id", "!=", $this->user->id)->first()->posts()->first()->id;
     $call   = $this->callAjax('put', '/api/posts/' . $idTest, ["post" => $postExample]);
     $call->assertStatus(403);
 
