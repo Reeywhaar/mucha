@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests\Unit\Models;
 
 use Mucha\Models\Tag;

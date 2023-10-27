@@ -1,6 +1,9 @@
-<?php namespace Mucha\Traits;
+<?php
+
+namespace Mucha\Traits;
 
 use Illuminate\Support\Facades\Auth;
+use Mucha\Exceptions\ExtException;
 
 trait Authorized
 {
@@ -23,7 +26,7 @@ trait Authorized
   protected static function mustBeUser()
   {
     if (self::isGuest()) {
-      throw new \Error("Unauthorized");
+      throw new ExtException("Unauthorized", 401);
     };
   }
 }

@@ -1,9 +1,9 @@
 <?php
+
 namespace Mucha\Tests\Unit\Models;
 
 use Mucha\Models\ApiKey;
 use Mucha\Models\User;
-use Mucha\Tests\SeedDatabase;
 use Mucha\Tests\TestCase;
 use Mucha\Tests\Validator as v;
 

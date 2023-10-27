@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests;
 
 use Illuminate\Database\Eloquent\Model;

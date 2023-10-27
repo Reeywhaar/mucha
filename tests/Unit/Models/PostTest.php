@@ -1,6 +1,8 @@
 <?php
+
 namespace Mucha\Tests\Unit\Models;
 
+use Mucha\Lib\Auth;
 use Mucha\Models\Post;
 use Mucha\Models\User;
 use Mucha\Tests\TestCase;
@@ -20,7 +22,7 @@ class PostTest extends TestCase
 
   public function testFromArray()
   {
-    \Auth::login(User::first());
+    Auth::login(User::first());
     $p = Post::fromArray([
       "title"      => "Test Post",
       "slug"       => "test-post",
@@ -41,7 +43,7 @@ class PostTest extends TestCase
       "tags"       => ["Duck", "Weather", "Muddy Colors"],
     ]);
     v::assertModel(v::post(), $p);
-    $this->assertEquals(\Auth::user(), $p->user);
+    $this->assertEquals(Auth::user(), $p->user);
     $this->assertEquals("Test Post", $p->title);
     $this->assertEquals("test-post", $p->slug);
     $this->assertCount(1, $p->body);
@@ -53,8 +55,8 @@ class PostTest extends TestCase
 
   public function testFromArrayUpdate()
   {
-    \Auth::login(User::first());
-    $user = \Auth::user();
+    Auth::login(User::first());
+    $user = Auth::user();
     $id   = $user->posts()->first()->id;
     $p    = Post::fromArray([
       "id"         => $id,
@@ -71,7 +73,7 @@ class PostTest extends TestCase
       "tags"       => ["Duck", "Weather", "Muddy Colors"],
     ]);
     v::assertModel(v::post(), $p);
-    $this->assertEquals(\Auth::user(), $p->user);
+    $this->assertEquals(Auth::user(), $p->user);
     $this->assertEquals("Test Post", $p->title);
     $this->assertEquals("test-post", $p->slug);
     $this->assertCount(1, $p->body);
@@ -81,7 +83,7 @@ class PostTest extends TestCase
 
   public function testFromArrayAnotherUserFail()
   {
-    \Auth::login(User::first());
+    Auth::login(User::first());
     $anotherUser = User::find(2);
     $id          = $anotherUser->posts()->first()->id;
 
@@ -104,7 +106,7 @@ class PostTest extends TestCase
 
   public function testSlugExists()
   {
-    \Auth::login(User::first());
+    Auth::login(User::first());
     $tp = Post::first();
 
     $this->expectExceptionMessage("Slug exists");
@@ -125,8 +127,8 @@ class PostTest extends TestCase
 
   public function testSlugExistsButItsFine()
   {
-    \Auth::login(User::first());
-    $user = \Auth::user();
+    Auth::login(User::first());
+    $user = Auth::user();
     $post = $user->posts()->first();
     $p    = Post::fromArray([
       "id"         => $post->id,
@@ -147,7 +149,7 @@ class PostTest extends TestCase
 
   public function testSaveFull()
   {
-    \Auth::login(User::first());
+    Auth::login(User::first());
     $p = Post::fromArray([
       "title"      => "Test Post",
       "slug"       => "test-post",

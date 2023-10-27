@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests\Unit\Models;
 
 use Illuminate\Support\Collection;
@@ -13,7 +14,6 @@ class CategoryTest extends TestCase
   {
     $category = Category::first();
     $this->assertInstanceOf(Category::class, $category);
-    $work   = Category::Create(['name' => 'Worker Station']);
     $search = Category::where('slug', 'worker-station')->first();
     $this->assertTrue(!empty($search));
   }
