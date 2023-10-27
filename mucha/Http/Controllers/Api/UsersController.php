@@ -119,14 +119,8 @@ class UsersController extends ApiController
    */
   public static function userPosts()
   {
-    $resp = self::_userPosts();
-    return Re::Success($resp);
-  }
-
-  public static function _userPosts()
-  {
     $posts = Post::full()->byUser()->querify(Request::query())->get();
-    return $posts;
+    return Re::Success($posts);
   }
 
   /**
