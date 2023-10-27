@@ -25,7 +25,7 @@ class TagsController extends CategoriesController
     $meta = collect($tags)->map(function ($tagName) {
       $tag = Tag::where("slug", $tagName)->first();
       if ($tag === null) {
-        throw ExtException::exposed("Slug {$tagName} doesn't exists", 400);
+        throw ExtException::exposed("Slug {$tagName} doesn't exists", 404);
       }
       return $tag;
     });

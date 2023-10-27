@@ -144,7 +144,7 @@ class PostsTest extends TestCase
     $call->assertStatus(409);
     $content = json_decode($call->getContent());
     $this->assertEquals('Slug exists', $content->message);
-    $this->assertEquals(409, $content->status);
+    $this->assertEquals(409, $content->code);
   }
 
   public function testUpdate()

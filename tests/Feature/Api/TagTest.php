@@ -56,7 +56,8 @@ class TagTest extends CategoryTest
   {
     $call = $this->callAjax("GET", "/api/tags/cherry&blossom");
     $call->assertStatus(404);
-    $content = \json_decode($call->getContent());
-    $this->assertObjectHasProperty('error', $content);
+    $content = json_decode($call->getContent());
+    $this->assertEquals("Slug cherry doesn't exists", $content->message);
+    $this->assertEquals(404, $content->code);
   }
 }
