@@ -14,6 +14,7 @@ class CategoryTest extends TestCase
   {
     $category = Category::first();
     $this->assertInstanceOf(Category::class, $category);
+    Category::Create(['name' => 'Worker Station']);
     $search = Category::where('slug', 'worker-station')->first();
     $this->assertTrue(!empty($search));
   }
