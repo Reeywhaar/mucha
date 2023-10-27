@@ -83,7 +83,7 @@ class Handler extends ExceptionHandler
 
   private function getMessage(Throwable $e)
   {
-    if (Config::get('app.env') === 'local' || ($e instanceof ExtException && $e->exposed)) {
+    if (Config::get('app.env') === 'local' || Config::get('app.env') === 'testing' || ($e instanceof ExtException && $e->exposed)) {
       return $e->getMessage();
     }
     return "Something bad happened";

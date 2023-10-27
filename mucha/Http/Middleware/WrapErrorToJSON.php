@@ -27,15 +27,11 @@ class WrapErrorToJSON
       if (!empty($response->exception)) {
         throw $response->exception;
       }
+      return $response;
     } catch (\Throwable $e) {
       $code = $this->getCode($e);
-      if (Config::get("app.env") !== "local") {
-        return Response::json([
-          "error" => true,
-          'message' => "Something bad happened",
-          'status' => $code,
-        ], $code);
-      } else {
+
+      if (Config::get("app.env") === "local" || Config::get("app.env") === "testing") {
         return Response::json([
           "error" => true,
           'message' => $e->getMessage(),
@@ -43,9 +39,13 @@ class WrapErrorToJSON
           "trace" => $e->getTrace(),
         ], $code);
       }
-    }
 
-    return $response;
+      return Response::json([
+        "error" => true,
+        'message' => "Something bad happened",
+        'status' => $code,
+      ], $code);
+    }
   }
 
   private function getCode(Throwable $e)
