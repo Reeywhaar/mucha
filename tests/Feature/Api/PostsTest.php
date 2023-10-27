@@ -142,7 +142,9 @@ class PostsTest extends TestCase
     $this->login();
     $call = $this->callPost('/api/posts/', ["post" => $postExample]);
     $call->assertStatus(409);
-    $this->assertEquals('{"error":"Slug exists","errorCode":409}', $call->getContent());
+    $content = json_decode($call->getContent());
+    $this->assertEquals('Slug exists', $content->message);
+    $this->assertEquals(409, $content->status);
   }
 
   public function testUpdate()
