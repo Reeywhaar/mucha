@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\TestsUnit\Lib\Parts;
 
 use Mucha\Lib\Parts\Text;

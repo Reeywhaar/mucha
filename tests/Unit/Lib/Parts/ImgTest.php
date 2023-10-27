@@ -1,4 +1,5 @@
 <?php
+
 namespace Mucha\Tests\Unit\Lib\Parts;
 
 use Mucha\Lib\Parts\Img;
@@ -15,10 +16,10 @@ class ImgTest extends TestCase
   }
   public function testExistent()
   {
-    $p = new Img('/pics/party-first.jpg', 'The Gift');
+    $p = new Img('/pics/test_image.png', 'The Gift');
     $this->assertEquals($p->title, 'The Gift');
-    $this->assertEquals($p->width, 900);
-    $this->assertEquals($p->height, 1082);
+    $this->assertEquals($p->width, 1090);
+    $this->assertEquals($p->height, 1030);
   }
   public function testRemote()
   {
