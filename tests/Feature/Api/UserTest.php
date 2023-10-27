@@ -36,9 +36,9 @@ class UserTest extends TestCase
   public function testDeleteLoggedIn()
   {
     $this->login();
-    $response = $this->callAjax('delete', '/api/users/1');
+    $response = $this->callAjax('delete', "/api/users/{$this->user->id}");
     $response->assertStatus(204);
-    $user = User::whereId(1)->first();
+    $user = User::whereId($this->user->id)->first();
     $this->assertTrue($user === null);
   }
 
