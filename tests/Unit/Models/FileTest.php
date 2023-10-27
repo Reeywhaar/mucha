@@ -74,7 +74,7 @@ class FileTest extends TestCase
 
   public function testTree()
   {
-    $file = File::tree("../static/pics");
+    $file = File::tree("./static");
     $this->assertTrue(is_array($file->toArray()));
   }
 }
