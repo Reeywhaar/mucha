@@ -14,7 +14,6 @@ use Mucha\Lib\Path;
 class FileController extends ApiController
 {
   private static $rootDirectory;
-  private static $tmpDir;
 
   public static function __init__()
   {
