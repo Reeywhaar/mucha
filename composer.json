@@ -18,7 +18,8 @@
     "doctrine/dbal": "^3.0",
     "laravel/framework": "~10",
     "mschop/pathogen": "^0.7.1",
-    "ramsey/uuid": "~4"
+    "ramsey/uuid": "~4",
+    "vlucas/phpdotenv": "^5.5"
   },
   "require-dev": {
     "crada/php-apidoc": "@dev",

@@ -1,20 +1,31 @@
-# apidoc.php
 <?php
 
-require 'vendor/autoload.php';
+require __DIR__ . '/bootstrap/autoload.php';
 
 use Crada\Apidoc\Builder;
 use Crada\Apidoc\Exception;
 
+$dotenv = Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . DIRECTORY_SEPARATOR . "assets");
+$dotenv->load();
+
+$app = require_once __DIR__ . '/bootstrap/app.php';
+
+/**
+ * @var \Mucha\Http\Kernel $kernel
+ */
+$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel->bootstrap();
+
+
 $classes = array(
-  '\Mucha\Http\Controllers\Api\UsersController',
-  '\Mucha\Http\Controllers\Api\PostsController',
-  '\Mucha\Http\Controllers\Api\CategoriesController',
-  '\Mucha\Http\Controllers\Api\TagsController',
-  '\Mucha\Http\Controllers\Api\FileController',
+  \Mucha\Http\Controllers\Api\UsersController::class,
+  \Mucha\Http\Controllers\Api\PostsController::class,
+  \Mucha\Http\Controllers\Api\CategoriesController::class,
+  \Mucha\Http\Controllers\Api\TagsController::class,
+  \Mucha\Http\Controllers\Api\FileController::class,
 );
 
-$output_dir  = __DIR__ . '/public/apidocs';
+$output_dir  = __DIR__ . '/apidocs';
 $output_file = 'index.html'; // defaults to index.html
 
 try {

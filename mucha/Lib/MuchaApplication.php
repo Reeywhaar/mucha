@@ -8,7 +8,7 @@ class MuchaApplication extends Application
 {
   public function configPath($path = '')
   {
-    if (env('APP_ENV') === "testing") {
+    if (env('APP_ENV') === "testing" || php_sapi_name() === "cli") {
       return Path::resolve("./assets/config", $path);
     }
     return Path::resolve("./config", $path);
