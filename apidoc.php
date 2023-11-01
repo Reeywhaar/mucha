@@ -29,8 +29,11 @@ $output_dir  = __DIR__ . '/apidocs';
 $output_file = 'index.html'; // defaults to index.html
 
 try {
+  $prevlevel = error_reporting();
+  error_reporting(0);
   $builder = new Builder($classes, $output_dir, 'Mucha Api', $output_file);
   $builder->generate();
+  error_reporting($prevlevel);
 } catch (Exception $e) {
   echo 'There was an error generating the documentation: ', $e->getMessage();
 }
