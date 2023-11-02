@@ -21,6 +21,45 @@ class Thumb
     };
   }
 
+  public static function get($url, int $maxWidth = null, int $maxHeight = null)
+  {
+    $original = FileController::abs("/" . $url);
+    passes(is_file($original), ExtException::exposed("File \"$url\" not exists", 400));
+    passes(self::isImage($original), ExtException::exposed("File is not image", 400));
+    $hash          = self::getHash($url, $maxWidth, $maxHeight);
+    $thumbLocation = self::abs($hash);
+    if (is_file($thumbLocation)) {
+      $mime = mime_content_type($thumbLocation);
+      return [
+        "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
+        "hash" => $hash,
+        "path" => $thumbLocation,
+        "mime" => $mime,
+      ];
+    };
+
+    $size    = self::getSize($original);
+    $newSize = self::calculateSize($size, $maxWidth, $maxHeight);
+    if ($newSize["width"] >= $size["width"] && $newSize["height"] >= $size["height"]) {
+      $mime = mime_content_type($original);
+      return [
+        "hash" => hash("sha256", $url),
+        "path" => $original,
+        "url"  => url(Config::get("app.static_path_url")) . $url,
+        "mime" => $mime,
+      ];
+    }
+
+    $image = self::scaleImage($original, $newSize["width"], $newSize["height"]);
+    $image->toFile($thumbLocation);
+    return [
+      "hash" => $hash,
+      "path" => $thumbLocation,
+      "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
+      "mime" => $image->getMimeType(),
+    ];
+  }
+
   private static function abs($url)
   {
     return self::$root . "/" . $url;
@@ -91,45 +130,6 @@ class Thumb
       ->fromFile($image)
       ->resize($maxWidth, $maxHeight);
     return $file;
-  }
-
-  public static function get($url, int $maxWidth = null, int $maxHeight = null)
-  {
-    $original = FileController::abs("/" . $url);
-    passes(is_file($original), ExtException::exposed("File \"$url\" not exists", 400));
-    passes(self::isImage($original), ExtException::exposed("File is not image", 400));
-    $hash          = self::getHash($url, $maxWidth, $maxHeight);
-    $thumbLocation = self::abs($hash);
-    if (is_file($thumbLocation)) {
-      $mime = mime_content_type($thumbLocation);
-      return [
-        "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
-        "hash" => $hash,
-        "path" => $thumbLocation,
-        "mime" => $mime,
-      ];
-    };
-
-    $size    = self::getSize($original);
-    $newSize = self::calculateSize($size, $maxWidth, $maxHeight);
-    if ($newSize["width"] >= $size["width"] && $newSize["height"] >= $size["height"]) {
-      $mime = mime_content_type($original);
-      return [
-        "hash" => hash("sha256", $url),
-        "path" => $original,
-        "url"  => url(Config::get("app.static_path_url")) . $url,
-        "mime" => $mime,
-      ];
-    }
-
-    $image = self::scaleImage($original, $newSize["width"], $newSize["height"]);
-    $image->toFile($thumbLocation);
-    return [
-      "hash" => $hash,
-      "path" => $thumbLocation,
-      "url"  => url(Config::get("app.thumbs_directory_url") . "/" . $hash),
-      "mime" => $image->getMimeType(),
-    ];
   }
 }
 
