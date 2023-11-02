@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Config;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\FileController;
 use Mucha\Lib\Path;
-use Mucha\Models\File;
 
 class Thumb
 {

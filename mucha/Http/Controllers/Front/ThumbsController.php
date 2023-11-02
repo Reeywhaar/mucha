@@ -5,8 +5,6 @@ namespace Mucha\Http\Controllers\Front;
 use Error;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Request;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Log;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Controller;
 use Mucha\Lib\Auth;
