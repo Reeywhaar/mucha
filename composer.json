@@ -65,7 +65,8 @@
     "preferred-install": "dist",
     "sort-packages": true,
     "allow-plugins": {
-      "kylekatarnls/update-helper": true
+      "kylekatarnls/update-helper": true,
+      "cweagans/composer-patches": false
     }
   }
 }
