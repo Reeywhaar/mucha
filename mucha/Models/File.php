@@ -3,8 +3,10 @@
 namespace Mucha\Models;
 
 use Error;
+use Exception;
 use Illuminate\Support\Facades\Config;
 use Mucha\Lib\Generator;
+use Mucha\Lib\Path;
 
 class File implements \JsonSerializable
 {
@@ -289,6 +291,14 @@ class File implements \JsonSerializable
     }
 
     return $file->getPath();
+  }
+
+  public static function removeDirectory($dir)
+  {
+    system('rm -rf -- ' . escapeshellarg(Path::resolve($dir)), $retval);
+    if ($retval !== 0) {
+      throw new Exception("Can't remove directory");
+    }
   }
 
   private static function fromPath($path)
