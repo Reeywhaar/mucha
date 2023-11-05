@@ -1,7 +1,9 @@
 <?php
+
 namespace Mucha\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Mucha\Models\Thumb;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -12,8 +14,7 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
   {
-    //
-
+    Thumb::init();
   }
 
   /**

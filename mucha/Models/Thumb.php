@@ -131,5 +131,3 @@ class Thumb
     return $file;
   }
 }
-
-Thumb::init();
