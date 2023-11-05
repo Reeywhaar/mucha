@@ -6,6 +6,7 @@ use claviska\SimpleImage;
 use Illuminate\Support\Facades\Config;
 use Mucha\Exceptions\ExtException;
 use Mucha\Http\Controllers\Api\FileController;
+use Mucha\Lib\LockFile;
 use Mucha\Lib\Path;
 
 class Thumb
@@ -124,10 +125,19 @@ class Thumb
 
   private static function scaleImage($image, int $maxWidth = null, int $maxHeight = null)
   {
-    $file = new SimpleImage();
-    $file
-      ->fromFile($image)
-      ->resize($maxWidth, $maxHeight);
-    return $file;
+    $lock = new LockFile(Path::resolve(Config::get("app.thumbs_directory"), "./thumbs.lock"));
+    while ($lock->check()) {
+      usleep(200 * 1000);
+    }
+    $lock->lock();
+    try {
+      $file = new SimpleImage();
+      $file
+        ->fromFile($image)
+        ->resize($maxWidth, $maxHeight);
+      return $file;
+    } finally {
+      $lock->unlock();
+    }
   }
 }
